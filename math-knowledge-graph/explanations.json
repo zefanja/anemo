@@ -89,7 +89,7 @@
   },
   {
     "atom_id": "algebra__antiproportionale_zuordnung",
-    "explanation": "Antiproportional heißt: je mehr, desto weniger – doppelt so viele Arbeiter brauchen halb so lange. Das Produkt bleibt gleich.\n\n3 Arbeiter brauchen 8 Tage: Gesamtarbeit $3 \\cdot 8 = 24$. 6 Arbeiter brauchen $24 : 6 = 4$ Tage."
+    "explanation": "Antiproportional heißt: je mehr, desto weniger – doppelt so viele Arbeiter brauchen halb so lange. Das Produkt bleibt gleich.\n\n3 Arbeiter brauchen 8 Tage: Gesamtarbeit $3 \\cdot 8 = 24$. 6 Arbeiter brauchen $24 : 6 = 4$ Tage. Angaben wie Lohn oder Feldgröße spielen für die Dauer keine Rolle."
   },
   {
     "atom_id": "algebra__ausklammern_faktorisieren",
@@ -273,7 +273,7 @@
   },
   {
     "atom_id": "algebra__proportionale_zuordnung",
-    "explanation": "Proportional heißt: doppelt so viel → doppelter Preis. Rechne über die Einheit (Dreisatz): 4 Hefte kosten 12 €, also kostet 1 Heft 3 € und 7 Hefte kosten 21 €.\n\nDer Wert pro Stück bleibt immer gleich."
+    "explanation": "Proportional heißt: doppelt so viel → doppelter Preis. Rechne über die Einheit (Dreisatz): 4 Hefte kosten 12 €, also kostet 1 Heft 3 € und 7 Hefte kosten 21 €.\n\nDer Wert pro Stück bleibt immer gleich. Angaben, die mit der Zuordnung nichts zu tun haben (z. B. die Seitenzahl der Hefte), lässt du weg."
   },
   {
     "atom_id": "algebra__quadratische_ergaenzung",
@@ -285,7 +285,7 @@
   },
   {
     "atom_id": "algebra__quadratische_gleichung_faktorisiert",
-    "explanation": "Ein Produkt ist 0, wenn einer der Faktoren 0 ist. Bei $(x - 3)(x + 5) = 0$ setzt du jede Klammer gleich 0: $x = 3$ oder $x = -5$.\n\nAchte auf das Vorzeichen: Die Lösung ist jeweils die Gegenzahl der Zahl in der Klammer."
+    "explanation": "Ein Produkt ist 0, wenn einer der Faktoren 0 ist. Bei $(x - 3)(x + 5) = 0$ setzt du jede Klammer gleich 0: $x = 3$ oder $x = -5$. Bei $x(x - 4) = 0$ ist auch $x = 0$ eine Lösung.\n\nSteht vor x eine Zahl, löse die Klammer als kleine Gleichung: $2x - 8 = 0$ ergibt $x = 4$, nicht 8."
   },
   {
     "atom_id": "algebra__quadratische_gleichung_loesungsformel",
@@ -849,7 +849,7 @@
   },
   {
     "atom_id": "arithmetik__zehnerpotenzen_normdarstellung",
-    "explanation": "Sehr große und kleine Zahlen schreibt man als Zahl zwischen 1 und 10 mal Zehnerpotenz: $34\\,000 = 3{,}4 \\cdot 10^4$.\n\nDer Exponent sagt, um wie viele Stellen das Komma wandert: positiv nach rechts, negativ nach links. $5 \\cdot 10^{-3} = 0{,}005$."
+    "explanation": "Sehr große und kleine Zahlen schreibt man als Zahl zwischen 1 und 10 (die Mantisse) mal Zehnerpotenz: $34\\,000 = 3{,}4 \\cdot 10^4$, die Mantisse ist 3,4.\n\nDer Exponent sagt, um wie viele Stellen das Komma wandert: positiv nach rechts, negativ nach links. $5 \\cdot 10^{-3} = 0{,}005$."
   },
   {
     "atom_id": "arithmetik__zehnerueberschreitung_bis_20",
@@ -881,11 +881,11 @@
   },
   {
     "atom_id": "geometrie__flaeche_dreieck",
-    "explanation": "Grundseite mal Höhe, dann halbieren: $A = \\frac{g \\cdot h}{2}$. Für $g = 8$ cm und $h = 5$ cm: $40 : 2 = 20$ cm².\n\nDas Dreieck ist genau die Hälfte eines Parallelogramms mit gleicher Grundseite und Höhe – vergiss das Halbieren nicht."
+    "explanation": "Grundseite mal Höhe, dann halbieren: $A = \\frac{g \\cdot h}{2}$. Für $g = 8$ cm und $h = 5$ cm: $40 : 2 = 20$ cm². Das Dreieck ist die Hälfte eines Parallelogramms.\n\nRückwärts verdoppelst du zuerst die Fläche und teilst dann durch die Grundseite: $h = 2A : g$, z. B. $h = 40 : 8 = 5$ cm."
   },
   {
     "atom_id": "geometrie__flaeche_parallelogramm",
-    "explanation": "Grundseite mal Höhe: $A = g \\cdot h$. Die Höhe steht senkrecht auf der Grundseite – nimm nicht die schräge Seite!\n\nWarum das stimmt: Schneidest du links ein Dreieck ab und setzt es rechts an, entsteht ein Rechteck mit gleicher Fläche."
+    "explanation": "Grundseite mal Höhe: $A = g \\cdot h$. Die Höhe steht senkrecht auf der Grundseite – nimm nicht die schräge Seite! Schneidest du links ein Dreieck ab und setzt es rechts an, entsteht ein Rechteck mit gleicher Fläche.\n\nRückwärts teilst du: $h = A : g$, z. B. $h = 24 : 6 = 4$ cm."
   },
   {
     "atom_id": "geometrie__flaeche_trapez_zusammengesetzt",
@@ -901,7 +901,7 @@
   },
   {
     "atom_id": "geometrie__hoehen_erkennen",
-    "explanation": "Die Höhe steht immer senkrecht auf der Grundseite – sie ist der kürzeste Abstand zur gegenüberliegenden Ecke (oder Seite).\n\nDie schräge Seite ist keine Höhe! Im Bild erkennst du die Höhe am rechten Winkel, meist ist sie gestrichelt."
+    "explanation": "Die Höhe verläuft von einer Ecke senkrecht zur gegenüberliegenden Seite (Grundseite). Jedes Dreieck hat drei Höhen, zu jeder Seite eine.\n\nDie schräge Seite ist keine Höhe! Im Bild erkennst du die Höhe am rechten Winkel, meist ist sie gestrichelt. Achte darauf, zu welcher Seite sie gehört."
   },
   {
     "atom_id": "geometrie__hoehensatz_kathetensatz",
@@ -933,7 +933,7 @@
   },
   {
     "atom_id": "geometrie__kreis_grundbegriffe",
-    "explanation": "Alle Punkte der Kreislinie sind vom Mittelpunkt gleich weit entfernt – diese Strecke heißt Radius $r$. Der Durchmesser $d$ geht quer durch den Mittelpunkt und ist doppelt so lang: $d = 2 \\cdot r$.\n\nEine Sehne verbindet zwei beliebige Punkte der Kreislinie. Der Durchmesser ist die längste Sehne."
+    "explanation": "Alle Punkte der Kreislinie sind vom Mittelpunkt gleich weit entfernt – diese Strecke heißt Radius $r$. Der Durchmesser geht durch den Mittelpunkt: $d = 2 \\cdot r$. Beim Zirkel stellst du den Radius ein und stichst im Mittelpunkt ein.\n\nEine Sehne verbindet zwei beliebige Punkte der Kreislinie. Der Durchmesser ist die längste Sehne."
   },
   {
     "atom_id": "geometrie__kreisbogen_kreissektor",
@@ -941,7 +941,7 @@
   },
   {
     "atom_id": "geometrie__kreisflaeche",
-    "explanation": "$A = \\pi \\cdot r^2$: erst den Radius quadrieren, dann mit $\\pi$ multiplizieren. Für $r = 3$ cm: $3{,}14 \\cdot 9 = 28{,}26$ cm².\n\nIst der Durchmesser gegeben, halbiere ihn zuerst. Nicht mit dem Umfang ($2 \\pi r$) verwechseln – Fläche hat das Quadrat."
+    "explanation": "$A = \\pi \\cdot r^2$: erst den Radius quadrieren, dann mit $\\pi$ multiplizieren. Für $r = 3$ cm: $3{,}14 \\cdot 9 = 28{,}26$ cm². Ist der Durchmesser gegeben, halbiere ihn zuerst.\n\nRückwärts teilst du durch $\\pi$ und ziehst die Wurzel: $r = \\sqrt{A : \\pi}$. Nicht mit dem Umfang ($2 \\pi r$) verwechseln."
   },
   {
     "atom_id": "geometrie__kreissaetze",
@@ -997,7 +997,7 @@
   },
   {
     "atom_id": "geometrie__senkrecht_parallel",
-    "explanation": "Parallel: gleiche Richtung, überall gleicher Abstand, kein Schnittpunkt. Senkrecht: Die Geraden schneiden sich im rechten Winkel.\n\nZum Schlussfolgern hilft eine Skizze: Ist a parallel zu b und c senkrecht zu a, dann ist c auch senkrecht zu b. Abstände misst man immer senkrecht."
+    "explanation": "Parallel: gleiche Richtung, überall gleicher Abstand, kein Schnittpunkt. Senkrecht: Die Geraden schneiden sich im rechten Winkel.\n\nMit einer Skizze schlussfolgerst du: Ist a parallel zu b und c senkrecht zu a, ist c auch senkrecht zu b. Stehen a und c beide senkrecht auf b, sind a und c parallel. Abstände misst man immer senkrecht."
   },
   {
     "atom_id": "geometrie__sin_cos_tan_definition",
@@ -1029,7 +1029,7 @@
   },
   {
     "atom_id": "geometrie__vierecke_systematisieren",
-    "explanation": "Im „Haus der Vierecke\" erbt jede Figur die Eigenschaften der allgemeineren: Jedes Quadrat ist auch ein Rechteck und eine Raute, jedes Rechteck ein Parallelogramm, jedes Parallelogramm ein Trapez.\n\nUmgekehrt gilt das nicht: Ein Rechteck ist nur dann ein Quadrat, wenn alle Seiten gleich lang sind."
+    "explanation": "Im „Haus der Vierecke\" erbt jede Figur die Eigenschaften der allgemeineren: Jedes Quadrat ist auch ein Rechteck und eine Raute, jede Raute ein Drachen und ein Parallelogramm, jedes Parallelogramm ein Trapez – und alle sind Vierecke.\n\nUmgekehrt gilt das nicht: Ein Rechteck ist nur dann eine Raute, wenn alle Seiten gleich lang sind."
   },
   {
     "atom_id": "geometrie__winkel_zeichnen_messen",
