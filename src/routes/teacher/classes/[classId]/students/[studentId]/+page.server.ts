@@ -3,6 +3,7 @@ import { db } from '$lib/server/db/index.js';
 import { eq } from 'drizzle-orm';
 import { students } from '$lib/server/db/schema.js';
 import { computeRetrievability, type FsrsState } from '$lib/server/learning/fsrs.js';
+import { resetStudentProgress } from '$lib/server/learning/reset.js';
 import { getDailyStats, getMasteryTimeline } from '$lib/server/analytics/activity.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -139,5 +140,24 @@ export const actions: Actions = {
 			.where(eq(students.id, params.studentId));
 
 		return { success: true };
+	},
+
+	resetProgress: async ({ locals, params }) => {
+		if (!locals.session || locals.session.type !== 'teacher') return fail(401);
+		const { teacherId } = locals.session;
+
+		const cls = await db.query.classes.findFirst({
+			where: (c, { and }) => and(eq(c.id, params.classId), eq(c.teacherId, teacherId))
+		});
+		if (!cls) return fail(403, { error: 'Keine Berechtigung' });
+
+		const student = await db.query.students.findFirst({
+			where: (s, { and }) => and(eq(s.id, params.studentId), eq(s.classId, params.classId))
+		});
+		if (!student) return fail(404, { error: 'Schüler nicht gefunden' });
+
+		await resetStudentProgress(student.id);
+
+		return { resetDone: true };
 	}
 };
