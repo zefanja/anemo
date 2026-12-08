@@ -5562,6 +5562,176 @@ reg('logik__saetze_und_beweise', (stage = 0) => {
 	return { atomId, prompt: `Satz: „${text}" Gilt auch die Umkehrung des Satzes?`, answerType: 'boolean', correctAnswer: ok ? 'ja' : 'nein', hint: 'Vertausche Voraussetzung und Behauptung und suche ein Gegenbeispiel.', why: reason, difficulty: 0.6 };
 });
 
+// ── Daten erheben, darstellen und auswerten (Grundschule) ────────────────────
+
+const DATA_SURVEYS: { intro: string; cats: string[] }[] = [
+	{ intro: 'Die Kinder der Klasse wurden nach ihrem Lieblingsobst gefragt.', cats: ['Apfel', 'Banane', 'Birne', 'Kirsche', 'Erdbeere'] },
+	{ intro: 'Die Kinder der Klasse wurden nach ihrem Lieblingstier gefragt.', cats: ['Hund', 'Katze', 'Hase', 'Pferd', 'Hamster'] },
+	{ intro: 'Die Kinder der Klasse wurden gefragt, wie sie zur Schule kommen.', cats: ['zu Fuß', 'Fahrrad', 'Bus', 'Auto', 'Roller'] },
+	{ intro: 'Die Kinder der Klasse wurden nach ihrer Lieblingsfarbe gefragt.', cats: ['Rot', 'Blau', 'Grün', 'Gelb', 'Lila'] },
+	{ intro: 'Die Kinder der Klasse wurden nach ihrem Lieblingssport gefragt.', cats: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'] }
+];
+
+// Strichliste: one row per category, tally marks in bundles of five (four strokes + one across).
+function svgTally(cats: string[], counts: number[]): string {
+	const rowH = 34, labelW = 96, markGap = 8, bundleGap = 14;
+	const maxBundles = Math.max(...counts.map((c) => Math.ceil(c / 5)));
+	// at least as wide as the bar charts, so the sketch is not scaled up beyond their text size
+	const W = Math.max(380, labelW + 16 + maxBundles * (4 * markGap + bundleGap) + 10);
+	const H = cats.length * rowH + 10;
+	let s = svgOpen(W, H);
+	cats.forEach((cat, r) => {
+		const y = 5 + r * rowH;
+		if (r > 0) s += svgLineSeg([4, y], [W - 4, y], { color: '#cbd5e1', width: 1 });
+		s += svgLabel([8, y + rowH / 2 + 5], cat, { anchor: 'start', size: 14 });
+		let x = labelW + 16;
+		for (let i = 0; i < counts[r]; i++) {
+			const inBundle = i % 5;
+			if (inBundle === 4) {
+				s += svgLineSeg([x - 4 * markGap - 3, y + 24], [x + 1, y + 10], { color: '#4f46e5', width: 2.5 });
+				x += bundleGap;
+			} else {
+				s += svgLineSeg([x, y + 8], [x, y + 26], { color: '#4f46e5', width: 2.5 });
+				x += markGap;
+			}
+		}
+	});
+	s += svgLineSeg([labelW, 5], [labelW, H - 5], { color: '#94a3b8', width: 1.5 });
+	return s + '</svg>';
+}
+
+// Säulendiagramm with a labelled y-axis in steps of `step`.
+function svgBarChart(cats: string[], values: number[], step: number, yLabel: string): string {
+	const top = Math.max(...values) + step;
+	const ticks = Math.ceil(top / step);
+	const unit = 22, colW = 66, left = 46, bottom = 34, head = 26;
+	const W = left + cats.length * colW + 10;
+	const H = head + ticks * unit + bottom;
+	const y0 = H - bottom;
+	let s = svgOpen(W, H);
+	for (let t = 0; t <= ticks; t++) {
+		const y = y0 - t * unit;
+		s += svgLineSeg([left, y], [W - 6, y], { color: t === 0 ? '#374151' : '#e2e8f0', width: t === 0 ? 2 : 1 });
+		s += svgLabel([left - 8, y + 4], String(t * step), { anchor: 'end', size: 12, bold: false });
+	}
+	s += svgLineSeg([left, y0], [left, head - 8], { width: 2 });
+	s += svgLabel([left - 4, head - 12], yLabel, { anchor: 'start', size: 12 });
+	cats.forEach((cat, i) => {
+		const x = left + i * colW + 14;
+		const h = (values[i] / step) * unit;
+		s += `<rect x="${x}" y="${(y0 - h).toFixed(1)}" width="${colW - 28}" height="${h.toFixed(1)}" fill="#818cf8" stroke="#4f46e5" stroke-width="1.5"/>`;
+		s += svgLabel([x + (colW - 28) / 2, y0 + 18], cat, { size: 12 });
+	});
+	return s + '</svg>';
+}
+
+reg('stochastik__daten_erheben_darstellen_grundschule', (stage = 0) => {
+	const atomId = 'stochastik__daten_erheben_darstellen_grundschule';
+	// Expanding sequence: Strichliste ablesen → Säulendiagramm ablesen → häufigste/seltenste Antwort
+	// → Unterschied („wie viele mehr?“) → Gesamtzahl / Säule zeichnen. Ab Stufe 4 auch Achsen in
+	// Zweierschritten (Einteilung beachten). Alle Werte einer Umfrage sind verschieden, damit
+	// „am häufigsten/seltensten“ eindeutig ist.
+	const variant = stageVariant(stage, 5);
+	const survey = pick(DATA_SURVEYS);
+	const n = stage >= 3 ? 5 : 4;
+	const cats = shuffled(survey.cats).slice(0, n);
+	const step = stage >= 4 && variant !== 0 && rand(0, 1) === 1 ? 2 : 1;
+	// Strichliste bis 13 (bis zu zwei Fünferbündel), Diagramme bis 10 Kästchen.
+	const vals = shuffled(Array.from({ length: variant === 0 ? 13 : 10 }, (_, k) => k + 1))
+		.slice(0, n)
+		.map((v) => (variant === 0 ? v : v * step));
+	const intro = survey.intro;
+	const yLabel = 'Anzahl Kinder';
+	const chart = () => svgBarChart(cats, vals, step, yLabel);
+	const stepHint = step === 2 ? ' Achtung: Ein Kästchen steht für 2 Kinder.' : '';
+	const i = rand(0, n - 1);
+
+	if (variant === 0) {
+		const c = vals[i];
+		const bundles = Math.floor(c / 5), rest = c % 5;
+		return {
+			atomId,
+			prompt: `${intro} Lies die Strichliste ab: Wie viele Kinder haben „${cats[i]}“ gewählt?`,
+			answerType: 'integer',
+			correctAnswer: String(c),
+			svg: svgTally(cats, vals),
+			hint: 'Ein Bündel mit Querstrich sind 5 Striche. Zähle in Fünferschritten.',
+			why: bundles === 0
+				? `„${cats[i]}“ hat ${c === 1 ? '1 Strich' : `${c} einzelne Striche`}, also ${c}.`
+				: `„${cats[i]}“ hat ${bundles} Fünferbündel${rest === 0 ? '' : rest === 1 ? ' und 1 einzelner Strich' : ` und ${rest} einzelne Striche`}: ${[...Array(bundles).fill(5), ...(rest > 0 ? [rest] : [])].join(' + ')} = ${c}.`,
+			difficulty: 0.15
+		};
+	}
+	if (variant === 1) {
+		return {
+			atomId,
+			prompt: `${intro} Lies im Säulendiagramm ab: Wie viele Kinder haben „${cats[i]}“ gewählt?`,
+			answerType: 'integer',
+			correctAnswer: String(vals[i]),
+			svg: chart(),
+			hint: `Gehe vom oberen Ende der Säule waagerecht nach links zur Achse.${stepHint}`,
+			why: `Die Säule für „${cats[i]}“ endet auf Höhe der ${vals[i]} an der Achse.${step === 2 ? ` Sie ist ${vals[i] / 2} Kästchen hoch, jedes steht für 2 Kinder: ${vals[i] / 2} · 2 = ${vals[i]}.` : ''}`,
+			difficulty: 0.2
+		};
+	}
+	if (variant === 2) {
+		const most = rand(0, 1) === 0;
+		const target = most ? Math.max(...vals) : Math.min(...vals);
+		const idx = vals.indexOf(target);
+		return {
+			atomId,
+			prompt: `${intro} Welche Antwort wurde am ${most ? 'häufigsten' : 'seltensten'} gewählt?`,
+			answerType: 'text',
+			correctAnswer: cats[idx],
+			choices: [...cats],
+			svg: chart(),
+			hint: most ? 'Suche die höchste Säule.' : 'Suche die niedrigste Säule.',
+			why: `Die ${most ? 'höchste' : 'niedrigste'} Säule gehört zu „${cats[idx]}“ mit ${target} Kinder.`,
+			difficulty: 0.2
+		};
+	}
+	if (variant === 3) {
+		let j = rand(0, n - 1);
+		while (j === i) j = rand(0, n - 1);
+		const [a, b] = vals[i] > vals[j] ? [i, j] : [j, i];
+		const d = vals[a] - vals[b];
+		return {
+			atomId,
+			prompt: `${intro} Wie viele Kinder mehr haben „${cats[a]}“ gewählt als „${cats[b]}“?`,
+			answerType: 'integer',
+			correctAnswer: String(d),
+			svg: chart(),
+			hint: `Lies beide Werte ab und rechne den Unterschied aus.${stepHint}`,
+			why: `„${cats[a]}“: ${vals[a]}, „${cats[b]}“: ${vals[b]}. Unterschied: ${vals[a]} − ${vals[b]} = ${d}.`,
+			difficulty: 0.3
+		};
+	}
+	// variant 4: Gesamtzahl aus der Strichliste, oder Säule zeichnen (Kästchen bei Zweierschritten)
+	if (step === 2 && rand(0, 1) === 0) {
+		return {
+			atomId,
+			prompt: `${intro} ${vals[i]} Kinder haben „${cats[i]}“ gewählt. Im Säulendiagramm steht ein Kästchen für 2 Kinder. Wie viele Kästchen hoch wird die Säule für „${cats[i]}“?`,
+			answerType: 'integer',
+			correctAnswer: String(vals[i] / 2),
+			hint: 'Ein Kästchen = 2 Kinder. Wie oft passt 2 in die Anzahl?',
+			why: `Jedes Kästchen steht für 2 Kinder: ${vals[i]} : 2 = ${vals[i] / 2} Kästchen.`,
+			difficulty: 0.35
+		};
+	}
+	const total = vals.reduce((x, y) => x + y, 0);
+	const useTally = step === 1 && rand(0, 1) === 0;
+	return {
+		atomId,
+		prompt: `${intro} Wie viele Kinder wurden insgesamt befragt?`,
+		answerType: 'integer',
+		correctAnswer: String(total),
+		svg: useTally ? svgTally(cats, vals) : chart(),
+		hint: `Lies alle Werte ab und addiere sie.${useTally ? '' : stepHint}`,
+		why: `Alle Antworten zusammen: ${vals.join(' + ')} = ${total}.`,
+		difficulty: 0.35
+	};
+});
+
 // ── Export ────────────────────────────────────────────────────────────────────
 
 export function generateTask(atomId: string, stage?: number): GeneratedTask | null {

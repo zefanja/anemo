@@ -1,4 +1,5 @@
 import { db } from '../db/index.js';
+import { hasGenerator } from '../tasks/generators.js';
 import { env } from '$env/dynamic/private';
 
 export interface FrontierAtom {
@@ -88,9 +89,24 @@ export async function computeFrontier(
 		}
 	}
 
+	// An atom is only offered when tasks can actually be served for it: a procedural generator
+	// or at least one imported task. Otherwise the practice screen would open a "new topic"
+	// that can only fail with "Die Aufgabe konnte nicht geladen werden."
+	const importedTaskAtoms = new Set(
+		(
+			await db.query.tasks.findMany({
+				where: (t, { isNull }) => isNull(t.generatorId),
+				columns: { atomId: true }
+			})
+		).map((t) => t.atomId)
+	);
+	const hasTasks = (atomId: string) => hasGenerator(atomId) || importedTaskAtoms.has(atomId);
+
 	const frontier: FrontierAtom[] = [];
 
 	for (const atom of allAtoms) {
+		if (!hasTasks(atom.id)) continue;
+
 		const status = masteryMap.get(atom.id);
 		const mastery = status?.mastery ?? 0;
 
