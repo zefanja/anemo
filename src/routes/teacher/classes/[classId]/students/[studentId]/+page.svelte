@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { enhance } from '$app/forms';
 	import type { PageData } from './$types';
 	import MathText from '$lib/components/student/MathText.svelte';
 	import ActivityCharts from '$lib/components/teacher/ActivityCharts.svelte';
@@ -68,6 +69,11 @@
 			savingDomains = false;
 		}
 	}
+
+	// ── Lernstand zurücksetzen ────────────────────────────────────────────────
+	let confirmReset = $state(false);
+	let resetting = $state(false);
+	let resetMsg = $state<{ ok: boolean; text: string } | null>(null);
 
 	let searchQuery = $state('');
 	let filterStatus = $state<'all' | 'mastered' | 'started' | 'not_started'>('all');
@@ -396,6 +402,54 @@
 			{/each}
 		{/if}
 	</section>
+	<!-- Reset progress -->
+	<section class="card reset-card">
+		<div class="card-header">
+			<div>
+				<h2>Lernstand zurücksetzen</h2>
+				<span class="card-sub">
+					Löscht alle Versuche, gemeisterten Atome, XP, Streak und Abzeichen von {data.student.displayName}.
+					Beim nächsten Login startet der Einstufungstest erneut. Das kann nicht rückgängig gemacht werden.
+				</span>
+			</div>
+		</div>
+		<div class="reset-actions">
+			{#if confirmReset}
+				<form
+					method="POST"
+					action="?/resetProgress"
+					use:enhance={() => {
+						resetting = true;
+						resetMsg = null;
+						return async ({ result, update }) => {
+							resetting = false;
+							confirmReset = false;
+							if (result.type === 'success') {
+								resetMsg = { ok: true, text: 'Lernstand wurde zurückgesetzt.' };
+								attemptCache = new Map();
+								expandedAtomId = null;
+							} else {
+								resetMsg = { ok: false, text: 'Zurücksetzen fehlgeschlagen.' };
+							}
+							await update({ reset: false });
+						};
+					}}
+				>
+					<button type="submit" class="btn btn-danger btn-sm" disabled={resetting}>
+						{resetting ? 'Setzt zurück …' : 'Wirklich alles zurücksetzen?'}
+					</button>
+				</form>
+				<button class="btn btn-outline btn-sm" disabled={resetting} onclick={() => (confirmReset = false)}>Abbrechen</button>
+			{:else}
+				<button class="btn btn-danger-outline btn-sm" onclick={() => { confirmReset = true; resetMsg = null; }}>
+					Lernstand zurücksetzen …
+				</button>
+			{/if}
+			{#if resetMsg}
+				<span class="save-msg" class:error={!resetMsg.ok} role="status">{resetMsg.text}</span>
+			{/if}
+		</div>
+	</section>
 </div>
 
 <style>
@@ -421,6 +475,9 @@
 	.chip-btn.check { cursor: pointer; }
 	.unlock-actions { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.875rem; }
 	.save-msg { font-size: 0.875rem; font-weight: 800; color: var(--c-success-dark); }
+	.save-msg.error { color: #b91c1c; }
+	.reset-card .card-header { margin-bottom: 0.6rem; }
+	.reset-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
 
 	.atom-search { width: 100%; max-width: 20rem; }
 	.filter-chips { margin-bottom: 0.5rem; }
