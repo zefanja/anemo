@@ -1,7 +1,7 @@
 [
   {
     "atom_id": "ageo__abstand_punkt_ebene",
-    "explanation": "Der Abstand ist die Länge des Lots vom Punkt auf die Ebene. Mit der Koordinatenform $n_1 x + n_2 y + n_3 z = d$: $\\text{Abstand} = \\frac{|n_1 p_1 + n_2 p_2 + n_3 p_3 - d|}{|\\vec{n}|}$.\n\nAlternativ: Lotgerade durch P mit Richtung $\\vec{n}$ aufstellen, mit der Ebene schneiden (Lotfußpunkt) und den Abstand der beiden Punkte berechnen."
+    "explanation": "Der Abstand ist die Länge des Lots vom Punkt auf die Ebene. Mit $E\\colon n_1 x_1 + n_2 x_2 + n_3 x_3 = d$ gilt: $\\text{Abstand} = \\frac{|n_1 p_1 + n_2 p_2 + n_3 p_3 - d|}{|\\vec{n}|}$.\n\nBei $E\\colon x_2 = 3$ (parallel zu einer Koordinatenebene) genügt der Vergleich einer Koordinate: $P(1 | 7 | 2)$ hat den Abstand $7 - 3 = 4$."
   },
   {
     "atom_id": "ageo__abstand_punkt_gerade",
@@ -13,19 +13,19 @@
   },
   {
     "atom_id": "ageo__betrag_abstand",
-    "explanation": "Die Länge eines Vektors berechnest du mit dem Pythagoras im Raum: $|\\vec{a}| = \\sqrt{a_1^2 + a_2^2 + a_3^2}$. Für $(2 | 3 | 6)$: $\\sqrt{4 + 9 + 36} = 7$.\n\nDer Abstand zweier Punkte ist die Länge ihres Verbindungsvektors. Teilst du einen Vektor durch seine Länge, entsteht der Einheitsvektor mit Länge 1."
+    "explanation": "Die Länge eines Vektors berechnest du mit dem Pythagoras im Raum: $|\\vec{a}| = \\sqrt{a_1^2 + a_2^2 + a_3^2}$. Für $(2 | 3 | 6)$: $\\sqrt{4 + 9 + 36} = 7$.\n\nDer Abstand zweier Punkte A und B ist die Länge ihres Verbindungsvektors $\\overrightarrow{AB}$. Achte auf Vorzeichen: $(-3)^2 = 9$."
   },
   {
     "atom_id": "ageo__ebene_normalen_koordinatenform",
-    "explanation": "Koordinatenform: $n_1 x + n_2 y + n_3 z = d$. Die Zahlen vor x, y, z bilden den Normalenvektor; d erhältst du, indem du einen Punkt der Ebene einsetzt.\n\nPunktprobe: Koordinaten einsetzen und prüfen. $E\\colon 2x - y + z = 4$ und $P(1 | 0 | 2)$: $2 - 0 + 2 = 4$ ✓ – der Punkt liegt in E."
+    "explanation": "Koordinatenform: $n_1 x_1 + n_2 x_2 + n_3 x_3 = d$. Die Zahlen vor $x_1, x_2, x_3$ bilden den Normalenvektor; d erhältst du, indem du einen Punkt der Ebene einsetzt: $d = \\vec{n} \\cdot \\vec{p}$.\n\nPunktprobe: Koordinaten einsetzen und prüfen. $E\\colon 2x_1 - x_2 + x_3 = 4$ und $P(1 | 0 | 2)$: $2 - 0 + 2 = 4$ ✓ – P liegt in E."
   },
   {
     "atom_id": "ageo__ebene_parameterform",
-    "explanation": "Eine Ebene: $E\\colon \\vec{x} = \\vec{p} + s \\cdot \\vec{u} + t \\cdot \\vec{v}$. Der Stützvektor führt zu einem Punkt der Ebene, die beiden Spannvektoren spannen sie auf.\n\nAus drei Punkten A, B, C: Stützvektor A, Spannvektoren $\\overrightarrow{AB}$ und $\\overrightarrow{AC}$. Die Spannvektoren dürfen nicht kollinear sein – sonst entsteht nur eine Gerade."
+    "explanation": "Eine Ebene: $E\\colon \\vec{x} = \\vec{p} + r \\cdot \\vec{u} + s \\cdot \\vec{v}$. Der Stützvektor führt zu einem Punkt der Ebene, die beiden Spannvektoren spannen sie auf.\n\nAus drei Punkten A, B, C: Stützvektor A, Spannvektoren $\\overrightarrow{AB}$ und $\\overrightarrow{AC}$. Die Spannvektoren dürfen nicht kollinear sein – sonst entsteht nur eine Gerade. Für jedes Paar r, s ergibt sich ein Punkt der Ebene."
   },
   {
     "atom_id": "ageo__ebenenformen_umwandeln",
-    "explanation": "Von der Parameterform zur Koordinatenform: Normalenvektor aus den Spannvektoren bestimmen (Vektorprodukt), dann den Stützpunkt einsetzen, um d zu berechnen.\n\nZurück: Suche drei Punkte, die die Koordinatengleichung erfüllen (z. B. die Achsenschnittpunkte), und stelle damit die Parameterform auf."
+    "explanation": "Von der Parameterform zur Koordinatenform: Normalenvektor aus den Spannvektoren bestimmen (Vektorprodukt), dann den Stützpunkt einsetzen: $d = \\vec{n} \\cdot \\vec{p}$.\n\nOb ein Punkt in $E\\colon n_1 x_1 + n_2 x_2 + n_3 x_3 = d$ liegt, prüfst du durch Einsetzen. Zurück zur Parameterform: drei Punkte suchen, die die Gleichung erfüllen, z. B. die Achsenschnittpunkte."
   },
   {
     "atom_id": "ageo__geradengleichung_aufstellen",
@@ -37,11 +37,11 @@
   },
   {
     "atom_id": "ageo__koordinatensystem_raum",
-    "explanation": "Im Raum hat ein Punkt drei Koordinaten: $P(x | y | z)$. Im Schrägbild zeigt die x-Achse schräg nach vorn, die y-Achse nach rechts und die z-Achse nach oben.\n\nZu $P(2 | 3 | 4)$ gehst du 2 nach vorn, 3 nach rechts und 4 nach oben. Punkte mit $z = 0$ liegen in der Bodenebene (xy-Ebene)."
+    "explanation": "Im Raum hat ein Punkt drei Koordinaten: $P(x_1 | x_2 | x_3)$. Im Schrägbild zeigt die $x_1$-Achse schräg nach vorn, die $x_2$-Achse nach rechts, die $x_3$-Achse nach oben.\n\nAuf einer Achse sind zwei Koordinaten 0, z. B. $(0 | 4 | 0)$ auf der $x_2$-Achse. In einer Koordinatenebene ist eine Koordinate 0: $(2 | 3 | 0)$ liegt in der $x_1x_2$-Ebene."
   },
   {
     "atom_id": "ageo__lage_ebene_ebene",
-    "explanation": "Vergleiche die Normalenvektoren. Sind sie kollinear, sind die Ebenen parallel – oder identisch, wenn ein Punkt der einen auch in der anderen liegt.\n\nSonst schneiden sich die Ebenen in einer Geraden. Die Schnittgerade bekommst du, indem du beide Gleichungen als System mit einem freien Parameter löst."
+    "explanation": "Vergleiche die Normalenvektoren. Sind sie kollinear, sind die Ebenen parallel oder identisch: Identisch sind sie, wenn auch die rechten Seiten im selben Verhältnis stehen, z. B. $x_1 + x_2 = 3$ und $2x_1 + 2x_2 = 6$.\n\nSind die Normalenvektoren nicht kollinear, schneiden sich die Ebenen in einer Geraden. Die bekommst du, indem du beide Gleichungen mit einem freien Parameter löst."
   },
   {
     "atom_id": "ageo__lage_gerade_ebene",
@@ -65,11 +65,11 @@
   },
   {
     "atom_id": "ageo__vektor_addition_skalarmultiplikation",
-    "explanation": "Vektoren addierst du koordinatenweise: $(1 | 2 | 3) + (4 | 0 | -1) = (5 | 2 | 2)$. Geometrisch hängst du die Pfeile aneinander.\n\nBeim Vervielfachen wird jede Koordinate multipliziert: $2 \\cdot (1 | 2 | 3) = (2 | 4 | 6)$. Der Pfeil wird doppelt so lang; ein negativer Faktor dreht die Richtung um."
+    "explanation": "Vektoren addierst du koordinatenweise: $(1 | 2 | 3) + (4 | 0 | -1) = (5 | 2 | 2)$. Beim Vervielfachen wird jede Koordinate multipliziert: $2 \\cdot (1 | 2 | 3) = (2 | 4 | 6)$; ein negativer Faktor dreht die Richtung um.\n\nDen Mittelpunkt einer Strecke AB erhältst du als $\\frac{1}{2}(A + B)$: Mittelwert jeder Koordinate."
   },
   {
     "atom_id": "ageo__vektorbegriff_ortsvektor",
-    "explanation": "Ein Vektor beschreibt eine Verschiebung: wie weit es in x-, y- und z-Richtung geht. Der Ortsvektor führt vom Ursprung zu einem Punkt und hat dessen Koordinaten.\n\nDen Verbindungsvektor von A nach B bekommst du mit „Spitze minus Fuß\": $\\overrightarrow{AB} = B - A$. Für $A(1 | 2 | 0)$ und $B(4 | 6 | 2)$ ist das $(3 | 4 | 2)$."
+    "explanation": "Ein Vektor beschreibt eine Verschiebung in $x_1$-, $x_2$- und $x_3$-Richtung. Der Ortsvektor führt vom Ursprung zu einem Punkt und hat dessen Koordinaten.\n\nVerbindungsvektor: „Spitze minus Fuß\", $\\overrightarrow{AB} = B - A$. Für $A(1 | 2 | 0)$ und $B(4 | 6 | 2)$ ist das $(3 | 4 | 2)$. Umgekehrt erhältst du B, indem du $\\overrightarrow{AB}$ zu A addierst."
   },
   {
     "atom_id": "ageo__vektorprodukt",
@@ -77,7 +77,7 @@
   },
   {
     "atom_id": "ageo__vernetzung_geometrie_analysis",
-    "explanation": "Viele Aufgaben verbinden Geometrie und Analysis. Den kürzesten Abstand eines Punktes zu einem Graphen findest du, indem du die Abstandsfunktion aufstellst und ihr Minimum mit der Ableitung bestimmst.\n\nBei einer Schar steht ein Parameter in der Gleichung: Behandle ihn wie eine feste Zahl und rechne wie gewohnt."
+    "explanation": "Spiegeln an einer Ebene: Lotgerade durch P mit Richtung $\\vec{n}$ aufstellen, mit der Ebene schneiden (Lotfußpunkt F) und noch einmal so weit gehen: $P' = P + 2 \\cdot \\overrightarrow{PF}$. An $x_1 = 2$ wird aus $x_1 = -1$ der Wert 5.\n\nBei einer Schar steht ein Parameter in der Gleichung: Behandle ihn wie eine feste Zahl, rechne wie gewohnt und löse am Ende nach dem Parameter auf."
   },
   {
     "atom_id": "ageo__winkel_zwischen_objekten",
@@ -117,11 +117,11 @@
   },
   {
     "atom_id": "algebra__einheitskreis",
-    "explanation": "Am Einheitskreis (Radius 1) gehört zu jedem Winkel ein Punkt: Seine x-Koordinate ist der Kosinus, seine y-Koordinate der Sinus.\n\nSo bekommen auch Winkel über 90° Werte. Die Vorzeichen folgen dem Quadranten: Bei 150° liegt der Punkt links oben, also ist $\\cos$ negativ und $\\sin$ positiv."
+    "explanation": "Am Einheitskreis gehört zu jedem Winkel ein Punkt: Seine x-Koordinate ist der Kosinus, seine y-Koordinate der Sinus. Die Vorzeichen folgen dem Quadranten: Bei 150° (II. Quadrant) ist $\\cos$ negativ, $\\sin$ positiv.\n\nMerke: $\\sin 30° = \\cos 60° = \\frac{1}{2}$, $\\sin 45° = \\cos 45° = \\frac{\\sqrt{2}}{2}$, $\\sin 60° = \\cos 30° = \\frac{\\sqrt{3}}{2}$. Andere Winkel führst du per Symmetrie darauf zurück."
   },
   {
     "atom_id": "algebra__exponentialfunktion_graph",
-    "explanation": "Bei $y = a \\cdot b^x$ ist $a$ der Startwert (bei $x = 0$) und $b$ der Faktor pro Schritt. Für $y = 3 \\cdot 2^x$: 3, 6, 12, 24 … – jedes Mal das Doppelte.\n\nIst $b > 1$, wächst der Graph immer schneller; bei $0 < b < 1$ fällt er und nähert sich der x-Achse, ohne sie zu erreichen."
+    "explanation": "Bei $y = a \\cdot b^x$ ist $a$ der Anfangswert, denn $f(0) = a$, und $b$ der Faktor pro Schritt: $y = 3 \\cdot 2^x$ liefert 3, 6, 12, 24 … Geht der Graph durch $(0 | 3)$ und $(2 | 12)$, folgt $a = 3$ und $b^2 = 4$, also $b = 2$.\n\nIst $b > 1$, liegt Wachstum vor; bei $0 < b < 1$ Zerfall – der Graph fällt und nähert sich der x-Achse."
   },
   {
     "atom_id": "algebra__exponentialgleichungen",
@@ -133,7 +133,7 @@
   },
   {
     "atom_id": "algebra__folgen_grenzwert",
-    "explanation": "Eine Folge ist monoton wachsend, wenn jedes Glied größer ist als das vorige, und beschränkt, wenn sie eine Grenze nie überschreitet.\n\nDer Grenzwert ist die Zahl, der die Glieder beliebig nahe kommen: $\\frac{1}{n}$ liefert 1, $\\frac{1}{2}$, $\\frac{1}{3}$ … und nähert sich 0, ohne sie je zu erreichen."
+    "explanation": "Eine Folge ist streng monoton steigend, wenn jedes Glied größer ist als das vorige, und fallend, wenn jedes kleiner ist.\n\nBei $a_n = \\frac{2n + 3}{n}$ hilft Zerlegen: $a_n = 2 + \\frac{3}{n}$. Weil $\\frac{3}{n}$ immer kleiner wird, fällt die Folge und nähert sich dem Grenzwert 2, ohne ihn zu erreichen. Bei $2 - \\frac{3}{n}$ steigt sie."
   },
   {
     "atom_id": "algebra__formeln_umstellen",
@@ -229,7 +229,7 @@
   },
   {
     "atom_id": "algebra__logarithmus_begriff",
-    "explanation": "Der Logarithmus fragt nach dem Exponenten: $\\log_2 8$ bedeutet „2 hoch wie viel ergibt 8?\" – Antwort 3, denn $2^3 = 8$.\n\nEbenso $\\log_{10} 1000 = 3$ und $\\log_3 \\frac{1}{9} = -2$. Der Logarithmus kehrt das Potenzieren um."
+    "explanation": "Der Logarithmus fragt nach dem Exponenten: $\\log_2 8$ bedeutet „2 hoch wie viel ergibt 8?\" – Antwort 3, denn $2^3 = 8$.\n\nEbenso $\\log_3 \\frac{1}{9} = -2$, denn $3^{-2} = \\frac{1}{9}$. $\\lg$ ist der Zehnerlogarithmus: $\\lg 1000 = 3$ und $\\lg 0{,}01 = -2$."
   },
   {
     "atom_id": "algebra__normalparabel_streckung",
@@ -257,7 +257,7 @@
   },
   {
     "atom_id": "algebra__potenzfunktionen_negative_exponenten",
-    "explanation": "$y = x^{-1} = \\frac{1}{x}$ ist eine Hyperbel. Für $x = 0$ ist sie nicht definiert, denn durch 0 kann man nicht teilen.\n\nDer Graph schmiegt sich an beide Achsen an (Asymptoten), ohne sie zu berühren: Für große x wird $\\frac{1}{x}$ winzig, nahe 0 riesig. Bei $x^{-2}$ liegen beide Äste oberhalb der x-Achse."
+    "explanation": "$y = x^{-n} = \\frac{1}{x^n}$ ist für $x = 0$ nicht definiert. Der Graph nähert sich den Achsen an: Für große $|x|$ geht y gegen 0, die x-Achse ($y = 0$) ist waagerechte Asymptote.\n\nIst n ungerade ($x^{-1}$), liegen die Äste links unten und rechts oben – punktsymmetrisch zum Ursprung. Ist n gerade ($x^{-2}$), liegen beide oberhalb der x-Achse – achsensymmetrisch zur y-Achse."
   },
   {
     "atom_id": "algebra__potenzgesetz_gleiche_basis",
@@ -309,11 +309,11 @@
   },
   {
     "atom_id": "algebra__sinusfunktion_graph",
-    "explanation": "Die Sinuskurve schwingt zwischen $-1$ und 1 und wiederholt sich nach $2\\pi$ (360°). Sie startet in $(0 | 0)$, hat Nullstellen bei $0, \\pi, 2\\pi$ … und ihr Maximum bei $\\frac{\\pi}{2}$.\n\nDie Kosinuskurve sieht genauso aus, ist aber um $\\frac{\\pi}{2}$ nach links verschoben und startet bei $(0 | 1)$."
+    "explanation": "Die Sinuskurve schwingt zwischen $-1$ und 1 mit der Periode $2\\pi$ (360°). Sie startet in $(0 | 0)$, hat Nullstellen bei $k\\pi$ und ist punktsymmetrisch zum Ursprung.\n\nDie Kosinuskurve ist um $\\frac{\\pi}{2}$ nach links verschoben: Sie startet bei $(0 | 1)$, hat Nullstellen bei $\\frac{\\pi}{2} + k\\pi$ und ist achsensymmetrisch zur y-Achse."
   },
   {
     "atom_id": "algebra__sinusfunktion_parameter",
-    "explanation": "Bei $y = a \\cdot \\sin(bx + c) + d$ hat jeder Parameter eine Aufgabe: $a$ ist die Amplitude (Höhe des Ausschlags), $d$ verschiebt nach oben oder unten.\n\n$b$ ändert die Periode auf $\\frac{2\\pi}{b}$ – bei $b = 2$ schwingt die Kurve doppelt so schnell. $c$ verschiebt entlang der x-Achse."
+    "explanation": "Bei $y = a \\cdot \\sin(bx + c) + d$ ist $|a|$ die Amplitude – auch bei negativem a. $d$ verschiebt nach oben oder unten: Der größte Wert ist $d + |a|$, der kleinste $d - |a|$.\n\n$b$ ändert die Periode auf $\\frac{2\\pi}{b}$ – bei $b = 2$ schwingt die Kurve doppelt so schnell, die Periode ist $\\pi$. $c$ verschiebt entlang der x-Achse."
   },
   {
     "atom_id": "algebra__steigung_aus_zwei_punkten",
@@ -353,7 +353,7 @@
   },
   {
     "atom_id": "algebra__wurzelfunktionen",
-    "explanation": "$y = \\sqrt{x}$ ist nur für $x \\geq 0$ definiert und liefert nur Werte $\\geq 0$. Der Graph startet in $(0 | 0)$ und steigt immer langsamer: $\\sqrt{4} = 2$, $\\sqrt{9} = 3$.\n\nEr ist die an der Geraden $y = x$ gespiegelte halbe Normalparabel – Wurzelziehen kehrt das Quadrieren um."
+    "explanation": "$y = \\sqrt{x}$ ist nur für $x \\geq 0$ definiert und liefert nur Werte $\\geq 0$. Bei $\\sqrt{x + 3}$ muss der Term unter der Wurzel $\\geq 0$ sein, also $x \\geq -3$; es gilt z. B. $\\sqrt{1 + 3} = 2$.\n\nDie Wurzel kehrt das Quadrieren um: Für $x \\geq 0$ ist $\\sqrt{x}$ die Umkehrfunktion von $x^2$, der Graph ist die an $y = x$ gespiegelte halbe Parabel."
   },
   {
     "atom_id": "algebra__wurzelgleichungen",
@@ -421,7 +421,7 @@
   },
   {
     "atom_id": "analysis__grenzwert_stelle_stetigkeit",
-    "explanation": "Der Grenzwert an einer Stelle beschreibt, welchem Wert sich $f(x)$ nähert, wenn x immer näher an diese Stelle rückt – von links und von rechts.\n\nStetig ist eine Funktion dort, wo Grenzwert und Funktionswert übereinstimmen. Anschaulich: Du kannst den Graphen zeichnen, ohne den Stift abzusetzen."
+    "explanation": "Der Grenzwert an einer Stelle ist der Wert, dem sich $f(x)$ nähert, wenn x dorthin rückt. Ergibt Einsetzen $\\frac{0}{0}$, faktorisiere und kürze: $\\frac{x^2 - 4}{x - 2} = x + 2$, also Grenzwert 4 für $x \\to 2$.\n\nStetig ist f dort, wo Grenzwert und Funktionswert übereinstimmen. Bei abschnittsweise definierten Funktionen müssen beide Terme an der Nahtstelle denselben Wert liefern."
   },
   {
     "atom_id": "analysis__hauptsatz",
@@ -473,7 +473,7 @@
   },
   {
     "atom_id": "analysis__stammfunktion_potenzregel",
-    "explanation": "Eine Stammfunktion F ist das Gegenstück zur Ableitung: $F'(x) = f(x)$. Bei Potenzen wird der Exponent um 1 größer, und du teilst durch den neuen Exponenten: Aus $x^n$ wird $\\frac{x^{n+1}}{n+1}$.\n\n$f(x) = 6x^2 + 4$ hat $F(x) = 2x^3 + 4x + C$. Die Konstante C steht da, weil Zahlen beim Ableiten wegfallen."
+    "explanation": "Eine Stammfunktion F ist das Gegenstück zur Ableitung: $F'(x) = f(x)$. Bei Potenzen wird der Exponent um 1 größer, und du teilst durch den neuen Exponenten: Aus $x^n$ wird $\\frac{x^{n+1}}{n+1}$.\n\n$f(x) = 6x^2 + 4$ hat $F(x) = 2x^3 + 4x + C$. Ist ein Wert wie $F(1) = 5$ vorgegeben, setzt du ein und bestimmst so C."
   },
   {
     "atom_id": "analysis__stammfunktion_weitere",
@@ -1065,7 +1065,7 @@
   },
   {
     "atom_id": "stochastik__bedingte_wahrscheinlichkeit_begriff",
-    "explanation": "$P(B \\mid A)$ ist die Wahrscheinlichkeit von B, wenn A schon eingetreten ist. Du schaust dann nur noch auf die Fälle mit A: $P(B \\mid A) = \\frac{P(A \\cap B)}{P(A)}$.\n\nVon 100 Schülern sind 40 im Sportverein, 10 davon spielen ein Instrument: Unter den Sportlern ist der Anteil $\\frac{10}{40} = 25\\,\\%$ – nicht $\\frac{10}{100}$."
+    "explanation": "$P_A(B)$ (auch $P(B \\mid A)$) ist die Wahrscheinlichkeit von B, wenn A schon eingetreten ist. Du schaust nur auf die Fälle mit A: $P_A(B) = \\frac{P(A \\cap B)}{P(A)}$, umgestellt $P(A \\cap B) = P(A) \\cdot P_A(B)$.\n\nVon 100 Schülern sind 40 im Sportverein, 10 davon spielen ein Instrument: Unter den Sportlern ist der Anteil $\\frac{10}{40}$ – nicht $\\frac{10}{100}$."
   },
   {
     "atom_id": "stochastik__bernoulli_kette",
@@ -1077,7 +1077,7 @@
   },
   {
     "atom_id": "stochastik__binomialkoeffizient",
-    "explanation": "$\\binom{n}{k}$ („n über k\") zählt, auf wie viele Arten man k Dinge aus n auswählen kann, wenn die Reihenfolge egal ist.\n\n$\\binom{5}{2} = \\frac{5 \\cdot 4}{2 \\cdot 1} = 10$: Aus 5 Personen lassen sich 10 verschiedene Zweierteams bilden. Durch $2 \\cdot 1$ wird geteilt, weil Anna–Ben und Ben–Anna dasselbe Team sind."
+    "explanation": "$\\binom{n}{k}$ („n über k\") zählt, auf wie viele Arten man k Dinge aus n auswählen kann, wenn die Reihenfolge egal ist: $\\binom{5}{2} = \\frac{5 \\cdot 4}{2 \\cdot 1} = 10$ Zweierteams aus 5 Personen.\n\nGeteilt wird durch $2 \\cdot 1$, weil Anna–Ben und Ben–Anna dasselbe Team sind. Es gilt $\\binom{n}{k} = \\binom{n}{n-k}$: 2 auswählen ist dasselbe wie 3 weglassen."
   },
   {
     "atom_id": "stochastik__binomialverteilung_formel",
@@ -1085,7 +1085,7 @@
   },
   {
     "atom_id": "stochastik__boxplot",
-    "explanation": "Ein Boxplot zeigt fünf Kennwerte: Minimum, unteres Quartil, Median, oberes Quartil, Maximum. Die Box reicht vom unteren zum oberen Quartil und enthält die mittlere Hälfte der Daten; der Strich in der Box ist der Median.\n\nEine lange Box oder lange Antennen bedeuten große Streuung – nicht viele Werte."
+    "explanation": "Ein Boxplot zeigt fünf Kennwerte: Minimum, unteres Quartil, Median, oberes Quartil, Maximum. Die Box reicht vom unteren zum oberen Quartil; der Strich darin ist der Median.\n\nJeder der vier Abschnitte enthält etwa 25 % der Daten, die Box also die mittleren 50 %. Spannweite = Maximum − Minimum, Quartilsabstand = Länge der Box. Eine lange Box bedeutet große Streuung, nicht viele Werte."
   },
   {
     "atom_id": "stochastik__daten_erheben_darstellen_grundschule",
@@ -1097,7 +1097,7 @@
   },
   {
     "atom_id": "stochastik__ereignis_ergebnismenge",
-    "explanation": "Die Ergebnismenge enthält alle möglichen Ergebnisse eines Zufallsversuchs – beim Würfeln $\\{1, 2, 3, 4, 5, 6\\}$. Ein Ereignis ist ein Teil davon, z. B. „gerade Zahl\" = $\\{2, 4, 6\\}$.\n\nDas Gegenereignis enthält alle übrigen Ergebnisse: „ungerade Zahl\" = $\\{1, 3, 5\\}$."
+    "explanation": "Die Ergebnismenge $\\Omega$ enthält alle möglichen Ergebnisse – beim Würfeln $\\{1, 2, 3, 4, 5, 6\\}$. Bei mehrstufigen Versuchen multiplizierst du die Anzahlen: zwei Münzwürfe ergeben $2 \\cdot 2 = 4$ Ergebnisse.\n\nEin Ereignis ist eine Teilmenge, z. B. „gerade Zahl\" = $\\{2, 4, 6\\}$. Das Gegenereignis enthält alle übrigen Ergebnisse; zu „mindestens eine Sechs\" gehört „keine Sechs\"."
   },
   {
     "atom_id": "stochastik__erwartungswert",
@@ -1137,7 +1137,7 @@
   },
   {
     "atom_id": "stochastik__relative_haeufigkeit_schaetzwert",
-    "explanation": "Bei wenigen Versuchen schwankt die relative Häufigkeit stark. Je öfter du den Versuch wiederholst, desto mehr pendelt sie sich bei einem festen Wert ein – der Wahrscheinlichkeit.\n\nFällt eine Reißzwecke bei 1000 Würfen 620-mal auf den Kopf, schätzt du: $P \\approx 0{,}62$."
+    "explanation": "Bei wenigen Versuchen schwankt die relative Häufigkeit stark. Je öfter du den Versuch wiederholst, desto stabiler wird sie – lange Versuchsserien liefern deshalb den besseren Schätzwert.\n\nLandet eine Reißzwecke bei 1000 Würfen 620-mal auf dem Kopf, schätzt du $P \\approx 0{,}62$. Umgekehrt erwartest du bei 200 Würfen etwa $200 \\cdot 0{,}62 = 124$-mal Kopf."
   },
   {
     "atom_id": "stochastik__satz_von_bayes",
@@ -1145,7 +1145,7 @@
   },
   {
     "atom_id": "stochastik__schaetzen_konfidenzintervall",
-    "explanation": "Aus einer Stichprobe schätzt du eine unbekannte Wahrscheinlichkeit: 120 Treffer bei 400 Versuchen ergeben $h = 0{,}3$.\n\nDas Konfidenzintervall gibt an, welche Werte von p zu diesem Ergebnis passen – ungefähr $h \\pm 1{,}96 \\cdot \\sqrt{\\frac{h(1 - h)}{n}}$ für 95 % Sicherheit. Größere Stichproben machen das Intervall schmaler."
+    "explanation": "Aus einer Stichprobe schätzt du p durch die relative Häufigkeit: 120 Treffer bei 400 Versuchen ergeben $h = 0{,}3$. Das 95-%-Konfidenzintervall ist ungefähr $h \\pm 1{,}96 \\cdot \\sqrt{\\frac{h(1 - h)}{n}}$.\n\nGrößeres n macht es schmaler – vierfaches n halbiert die Breite, wegen $\\sqrt{n}$. Ein höheres Vertrauensniveau macht es breiter."
   },
   {
     "atom_id": "stochastik__sigma_regeln",
@@ -1165,7 +1165,7 @@
   },
   {
     "atom_id": "stochastik__vierfeldertafel",
-    "explanation": "Eine Vierfeldertafel ordnet zwei Merkmale mit je zwei Ausprägungen. Innen stehen die vier Kombinationen, am Rand die Summen der Zeilen und Spalten, unten rechts die Gesamtzahl.\n\nFehlende Felder ergänzt du durch Addieren und Subtrahieren: Jede Zeile und jede Spalte muss zu ihrer Randsumme passen."
+    "explanation": "Eine Vierfeldertafel ordnet zwei Merkmale mit je zwei Ausprägungen. Innen stehen die vier Kombinationen, am Rand die Zeilen- und Spaltensummen, unten rechts die Gesamtzahl (bzw. 1).\n\nFehlende Felder ergänzt du durch Addieren und Subtrahieren – das gilt für Anzahlen wie für Wahrscheinlichkeiten: $P(A \\cap \\overline{B}) = P(A) - P(A \\cap B)$."
   },
   {
     "atom_id": "stochastik__zaehlprinzip_permutationen",
