@@ -5562,6 +5562,346 @@ reg('logik__saetze_und_beweise', (stage = 0) => {
 	return { atomId, prompt: `Satz: „${text}" Gilt auch die Umkehrung des Satzes?`, answerType: 'boolean', correctAnswer: ok ? 'ja' : 'nein', hint: 'Vertausche Voraussetzung und Behauptung und suche ein Gegenbeispiel.', why: reason, difficulty: 0.6 };
 });
 
+// ── Daten erheben, darstellen und auswerten (Grundschule) ────────────────────
+
+const DATA_SURVEYS: { intro: string; cats: string[] }[] = [
+	{ intro: 'Die Kinder der Klasse wurden nach ihrem Lieblingsobst gefragt.', cats: ['Apfel', 'Banane', 'Birne', 'Kirsche', 'Erdbeere'] },
+	{ intro: 'Die Kinder der Klasse wurden nach ihrem Lieblingstier gefragt.', cats: ['Hund', 'Katze', 'Hase', 'Pferd', 'Hamster'] },
+	{ intro: 'Die Kinder der Klasse wurden gefragt, wie sie zur Schule kommen.', cats: ['zu Fuß', 'Fahrrad', 'Bus', 'Auto', 'Roller'] },
+	{ intro: 'Die Kinder der Klasse wurden nach ihrer Lieblingsfarbe gefragt.', cats: ['Rot', 'Blau', 'Grün', 'Gelb', 'Lila'] },
+	{ intro: 'Die Kinder der Klasse wurden nach ihrem Lieblingssport gefragt.', cats: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'] }
+];
+
+// Strichliste: one row per category, tally marks in bundles of five (four strokes + one across).
+function svgTally(cats: string[], counts: number[]): string {
+	const rowH = 34, labelW = 96, markGap = 8, bundleGap = 14;
+	const maxBundles = Math.max(...counts.map((c) => Math.ceil(c / 5)));
+	// at least as wide as the bar charts, so the sketch is not scaled up beyond their text size
+	const W = Math.max(380, labelW + 16 + maxBundles * (4 * markGap + bundleGap) + 10);
+	const H = cats.length * rowH + 10;
+	let s = svgOpen(W, H);
+	cats.forEach((cat, r) => {
+		const y = 5 + r * rowH;
+		if (r > 0) s += svgLineSeg([4, y], [W - 4, y], { color: '#cbd5e1', width: 1 });
+		s += svgLabel([8, y + rowH / 2 + 5], cat, { anchor: 'start', size: 14 });
+		let x = labelW + 16;
+		for (let i = 0; i < counts[r]; i++) {
+			const inBundle = i % 5;
+			if (inBundle === 4) {
+				s += svgLineSeg([x - 4 * markGap - 3, y + 24], [x + 1, y + 10], { color: '#4f46e5', width: 2.5 });
+				x += bundleGap;
+			} else {
+				s += svgLineSeg([x, y + 8], [x, y + 26], { color: '#4f46e5', width: 2.5 });
+				x += markGap;
+			}
+		}
+	});
+	s += svgLineSeg([labelW, 5], [labelW, H - 5], { color: '#94a3b8', width: 1.5 });
+	return s + '</svg>';
+}
+
+// Säulendiagramm with a labelled y-axis in steps of `step`.
+function svgBarChart(cats: string[], values: number[], step: number, yLabel: string): string {
+	const top = Math.max(...values) + step;
+	const ticks = Math.ceil(top / step);
+	const unit = 22, colW = 66, left = 46, bottom = 34, head = 26;
+	const W = left + cats.length * colW + 10;
+	const H = head + ticks * unit + bottom;
+	const y0 = H - bottom;
+	let s = svgOpen(W, H);
+	for (let t = 0; t <= ticks; t++) {
+		const y = y0 - t * unit;
+		s += svgLineSeg([left, y], [W - 6, y], { color: t === 0 ? '#374151' : '#e2e8f0', width: t === 0 ? 2 : 1 });
+		s += svgLabel([left - 8, y + 4], String(t * step), { anchor: 'end', size: 12, bold: false });
+	}
+	s += svgLineSeg([left, y0], [left, head - 8], { width: 2 });
+	s += svgLabel([left - 4, head - 12], yLabel, { anchor: 'start', size: 12 });
+	cats.forEach((cat, i) => {
+		const x = left + i * colW + 14;
+		const h = (values[i] / step) * unit;
+		s += `<rect x="${x}" y="${(y0 - h).toFixed(1)}" width="${colW - 28}" height="${h.toFixed(1)}" fill="#818cf8" stroke="#4f46e5" stroke-width="1.5"/>`;
+		s += svgLabel([x + (colW - 28) / 2, y0 + 18], cat, { size: 12 });
+	});
+	return s + '</svg>';
+}
+
+reg('stochastik__daten_erheben_darstellen_grundschule', (stage = 0) => {
+	const atomId = 'stochastik__daten_erheben_darstellen_grundschule';
+	// Expanding sequence: Strichliste ablesen → Säulendiagramm ablesen → häufigste/seltenste Antwort
+	// → Unterschied („wie viele mehr?“) → Gesamtzahl / Säule zeichnen. Ab Stufe 4 auch Achsen in
+	// Zweierschritten (Einteilung beachten). Alle Werte einer Umfrage sind verschieden, damit
+	// „am häufigsten/seltensten“ eindeutig ist.
+	const variant = stageVariant(stage, 5);
+	const survey = pick(DATA_SURVEYS);
+	const n = stage >= 3 ? 5 : 4;
+	const cats = shuffled(survey.cats).slice(0, n);
+	const step = stage >= 4 && variant !== 0 && rand(0, 1) === 1 ? 2 : 1;
+	// Strichliste bis 13 (bis zu zwei Fünferbündel), Diagramme bis 10 Kästchen.
+	const vals = shuffled(Array.from({ length: variant === 0 ? 13 : 10 }, (_, k) => k + 1))
+		.slice(0, n)
+		.map((v) => (variant === 0 ? v : v * step));
+	const intro = survey.intro;
+	const yLabel = 'Anzahl Kinder';
+	const chart = () => svgBarChart(cats, vals, step, yLabel);
+	const stepHint = step === 2 ? ' Achtung: Ein Kästchen steht für 2 Kinder.' : '';
+	const i = rand(0, n - 1);
+
+	if (variant === 0) {
+		const c = vals[i];
+		const bundles = Math.floor(c / 5), rest = c % 5;
+		return {
+			atomId,
+			prompt: `${intro} Lies die Strichliste ab: Wie viele Kinder haben „${cats[i]}“ gewählt?`,
+			answerType: 'integer',
+			correctAnswer: String(c),
+			svg: svgTally(cats, vals),
+			hint: 'Ein Bündel mit Querstrich sind 5 Striche. Zähle in Fünferschritten.',
+			why: bundles === 0
+				? `„${cats[i]}“ hat ${c === 1 ? '1 Strich' : `${c} einzelne Striche`}, also ${c}.`
+				: `„${cats[i]}“ hat ${bundles} Fünferbündel${rest === 0 ? '' : rest === 1 ? ' und 1 einzelner Strich' : ` und ${rest} einzelne Striche`}: ${[...Array(bundles).fill(5), ...(rest > 0 ? [rest] : [])].join(' + ')} = ${c}.`,
+			difficulty: 0.15
+		};
+	}
+	if (variant === 1) {
+		return {
+			atomId,
+			prompt: `${intro} Lies im Säulendiagramm ab: Wie viele Kinder haben „${cats[i]}“ gewählt?`,
+			answerType: 'integer',
+			correctAnswer: String(vals[i]),
+			svg: chart(),
+			hint: `Gehe vom oberen Ende der Säule waagerecht nach links zur Achse.${stepHint}`,
+			why: `Die Säule für „${cats[i]}“ endet auf Höhe der ${vals[i]} an der Achse.${step === 2 ? ` Sie ist ${vals[i] / 2} Kästchen hoch, jedes steht für 2 Kinder: ${vals[i] / 2} · 2 = ${vals[i]}.` : ''}`,
+			difficulty: 0.2
+		};
+	}
+	if (variant === 2) {
+		const most = rand(0, 1) === 0;
+		const target = most ? Math.max(...vals) : Math.min(...vals);
+		const idx = vals.indexOf(target);
+		return {
+			atomId,
+			prompt: `${intro} Welche Antwort wurde am ${most ? 'häufigsten' : 'seltensten'} gewählt?`,
+			answerType: 'text',
+			correctAnswer: cats[idx],
+			choices: [...cats],
+			svg: chart(),
+			hint: most ? 'Suche die höchste Säule.' : 'Suche die niedrigste Säule.',
+			why: `Die ${most ? 'höchste' : 'niedrigste'} Säule gehört zu „${cats[idx]}“ mit ${target} Kinder.`,
+			difficulty: 0.2
+		};
+	}
+	if (variant === 3) {
+		let j = rand(0, n - 1);
+		while (j === i) j = rand(0, n - 1);
+		const [a, b] = vals[i] > vals[j] ? [i, j] : [j, i];
+		const d = vals[a] - vals[b];
+		return {
+			atomId,
+			prompt: `${intro} Wie viele Kinder mehr haben „${cats[a]}“ gewählt als „${cats[b]}“?`,
+			answerType: 'integer',
+			correctAnswer: String(d),
+			svg: chart(),
+			hint: `Lies beide Werte ab und rechne den Unterschied aus.${stepHint}`,
+			why: `„${cats[a]}“: ${vals[a]}, „${cats[b]}“: ${vals[b]}. Unterschied: ${vals[a]} − ${vals[b]} = ${d}.`,
+			difficulty: 0.3
+		};
+	}
+	// variant 4: Gesamtzahl aus der Strichliste, oder Säule zeichnen (Kästchen bei Zweierschritten)
+	if (step === 2 && rand(0, 1) === 0) {
+		return {
+			atomId,
+			prompt: `${intro} ${vals[i]} Kinder haben „${cats[i]}“ gewählt. Im Säulendiagramm steht ein Kästchen für 2 Kinder. Wie viele Kästchen hoch wird die Säule für „${cats[i]}“?`,
+			answerType: 'integer',
+			correctAnswer: String(vals[i] / 2),
+			hint: 'Ein Kästchen = 2 Kinder. Wie oft passt 2 in die Anzahl?',
+			why: `Jedes Kästchen steht für 2 Kinder: ${vals[i]} : 2 = ${vals[i] / 2} Kästchen.`,
+			difficulty: 0.35
+		};
+	}
+	const total = vals.reduce((x, y) => x + y, 0);
+	const useTally = step === 1 && rand(0, 1) === 0;
+	return {
+		atomId,
+		prompt: `${intro} Wie viele Kinder wurden insgesamt befragt?`,
+		answerType: 'integer',
+		correctAnswer: String(total),
+		svg: useTally ? svgTally(cats, vals) : chart(),
+		hint: `Lies alle Werte ab und addiere sie.${useTally ? '' : stepHint}`,
+		why: `Alle Antworten zusammen: ${vals.join(' + ')} = ${total}.`,
+		difficulty: 0.35
+	};
+});
+
+// ── Erste Zufallserfahrungen und einfache Kombinatorik (Grundschule) ─────────
+
+const BALL_COLORS: { name: string; fill: string }[] = [
+	{ name: 'Rot', fill: '#ef4444' },
+	{ name: 'Blau', fill: '#3b82f6' },
+	{ name: 'Grün', fill: '#22c55e' },
+	{ name: 'Gelb', fill: '#facc15' }
+];
+
+// Open box (urn) seen from the front with coloured balls; counts[i] balls of BALL_COLORS[colors[i]].
+function svgBallBox(colors: number[], counts: number[]): string {
+	const balls = shuffled(colors.flatMap((c, i) => Array(counts[i]).fill(c) as number[]));
+	const perRow = 6, r = 15, gap = 6;
+	const rows = Math.ceil(balls.length / perRow);
+	const boxW = perRow * (2 * r + gap) + gap + 16, boxH = rows * (2 * r + gap) + gap + 14;
+	const W = 380, x0 = (W - boxW) / 2, H = boxH + 20;
+	let s = svgOpen(W, H);
+	s += `<path d="M${x0} 10 V${10 + boxH} H${x0 + boxW} V10" fill="#fff7ed" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>`;
+	balls.forEach((c, k) => {
+		const row = Math.floor(k / perRow), col = k % perRow;
+		const cx = x0 + 8 + gap + r + col * (2 * r + gap);
+		const cy = 10 + boxH - 7 - gap - r - row * (2 * r + gap);
+		s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${BALL_COLORS[c].fill}" stroke="#1f2937" stroke-width="1.5"/>`;
+	});
+	return s + '</svg>';
+}
+
+reg('stochastik__zufall_kombinatorik_grundschule', (stage = 0) => {
+	const atomId = 'stochastik__zufall_kombinatorik_grundschule';
+	// Expanding sequence: sicher/möglich/unmöglich → wahrscheinlicher → Kombinationen (a · b)
+	// → Reihenfolgen und Händeschütteln → Zahlen aus Ziffernkarten.
+	const variant = stageVariant(stage, 5);
+	const likelihood = ['sicher', 'möglich', 'unmöglich'];
+
+	if (variant === 0) {
+		if (rand(0, 2) > 0) {
+			// Kugeln in einer Kiste: eine Farbe ziehen
+			const kind = rand(0, 2); // 0 sicher, 1 möglich, 2 unmöglich
+			const nColors = kind === 0 ? 1 : rand(2, 3);
+			const colors = shuffled([0, 1, 2, 3]).slice(0, nColors);
+			const counts = colors.map(() => rand(1, 4));
+			const asked = kind === 2 ? [0, 1, 2, 3].find((c) => !colors.includes(c))! : pick(colors);
+			const name = BALL_COLORS[asked].name.toLowerCase();
+			const nameAdj = { rot: 'rote', blau: 'blaue', 'grün': 'grüne', gelb: 'gelbe' }[name]!;
+			return {
+				atomId,
+				prompt: `Du ziehst mit geschlossenen Augen eine Kugel aus der Kiste. Ist es sicher, möglich oder unmöglich, dass sie ${name} ist?`,
+				answerType: 'text',
+				correctAnswer: likelihood[kind],
+				choices: likelihood,
+				svg: svgBallBox(colors, counts),
+				hint: 'Sicher: alle Kugeln haben diese Farbe. Unmöglich: keine Kugel hat diese Farbe.',
+				why: [
+					`In der Kiste sind nur ${nameAdj} Kugeln. Du ziehst immer eine ${nameAdj} – das ist sicher.`,
+					`In der Kiste sind ${nameAdj} Kugeln, aber auch andere. Du kannst eine ${nameAdj} ziehen, musst aber nicht – das ist möglich.`,
+					`In der Kiste ist keine ${nameAdj} Kugel. Du kannst sie nie ziehen – das ist unmöglich.`
+				][kind],
+				difficulty: 0.15
+			};
+		}
+		const events: [string, number, string][] = [
+			['eine Zahl von 1 bis 6', 0, 'Auf dem Würfel stehen nur die Zahlen 1 bis 6 – eine davon kommt immer.'],
+			['eine Zahl kleiner als 7', 0, 'Alle Augenzahlen 1 bis 6 sind kleiner als 7 – das kommt immer.'],
+			['eine 6', 1, 'Die 6 ist eine von sechs Seiten. Sie kann kommen, muss aber nicht.'],
+			['eine gerade Zahl', 1, '2, 4 und 6 sind gerade, 1, 3 und 5 nicht. Es kann klappen, muss aber nicht.'],
+			['eine Zahl größer als 4', 1, '5 und 6 sind größer als 4, die anderen nicht. Das kann klappen, muss aber nicht.'],
+			['eine 7', 2, 'Auf dem Würfel gibt es keine 7 – das kommt nie.'],
+			['eine 0', 2, 'Auf dem Würfel gibt es keine 0 – das kommt nie.'],
+			['eine Zahl größer als 6', 2, 'Die größte Augenzahl ist 6 – eine größere Zahl kommt nie.']
+		];
+		const [ev, kind, reason] = pick(events);
+		return {
+			atomId,
+			prompt: `Du würfelst einmal mit einem normalen Spielwürfel (1 bis 6). Ist es sicher, möglich oder unmöglich, dass du ${ev} würfelst?`,
+			answerType: 'text',
+			correctAnswer: likelihood[kind],
+			choices: likelihood,
+			hint: 'Sicher: kommt immer. Möglich: kann kommen. Unmöglich: kommt nie.',
+			why: reason,
+			difficulty: 0.15
+		};
+	}
+
+	if (variant === 1) {
+		const nColors = rand(2, 3);
+		const colors = shuffled([0, 1, 2, 3]).slice(0, nColors);
+		const counts = shuffled([1, 2, 3, 4, 5, 6]).slice(0, nColors); // verschieden → eindeutige Antwort
+		const most = rand(0, 1) === 0;
+		const target = most ? Math.max(...counts) : Math.min(...counts);
+		const idx = counts.indexOf(target);
+		const names = colors.map((c) => BALL_COLORS[c].name);
+		return {
+			atomId,
+			prompt: `Du ziehst mit geschlossenen Augen eine Kugel aus der Kiste. Welche Farbe ziehst du am ${most ? 'wahrscheinlichsten' : 'unwahrscheinlichsten'}?`,
+			answerType: 'text',
+			correctAnswer: names[idx],
+			choices: [...names],
+			svg: svgBallBox(colors, counts),
+			hint: 'Je mehr Kugeln einer Farbe in der Kiste sind, desto wahrscheinlicher ziehst du diese Farbe.',
+			why: `${names.map((n, k) => `${n}: ${counts[k]}`).join(', ')}. ${names[idx]} hat die ${most ? 'meisten' : 'wenigsten'} Kugeln, also ist ${names[idx]} am ${most ? 'wahrscheinlichsten' : 'unwahrscheinlichsten'}.`,
+			difficulty: 0.25
+		};
+	}
+
+	if (variant === 2) {
+		const contexts: { a: string[]; b: string[]; build: (x: number, y: number) => string }[] = [
+			{ a: ['T-Shirts', 'Pullover'], b: ['Hosen', 'Röcke'], build: (x, y) => `Mia hat ${x} __A__ und ${y} __B__. Wie viele verschiedene Kombinationen aus einem Oberteil und einem Unterteil kann sie anziehen?` },
+			{ a: ['Eissorten'], b: ['Soßen'], build: (x, y) => `In der Eisdiele gibt es ${x} __A__ und ${y} __B__. Du wählst eine Sorte und eine Soße. Wie viele verschiedene Eisbecher sind möglich?` },
+			{ a: ['Brotsorten'], b: ['Beläge'], build: (x, y) => `Zum Frühstück gibt es ${x} __A__ und ${y} __B__. Du nimmst ein Brot und einen Belag. Wie viele verschiedene Frühstücksbrote kannst du machen?` }
+		];
+		const c = pick(contexts);
+		const x = rand(2, stage >= 4 ? 5 : 4), y = rand(2, stage >= 4 ? 4 : 3);
+		const prompt = c.build(x, y).replace('__A__', pick(c.a)).replace('__B__', pick(c.b));
+		return {
+			atomId,
+			prompt,
+			answerType: 'integer',
+			correctAnswer: String(x * y),
+			hint: `Zu jeder ersten Wahl passen ${y} zweite. Zeichne ein Baumdiagramm oder eine Tabelle.`,
+			why: `Zu jeder der ${x} ersten Möglichkeiten passen ${y} zweite: ${Array(x).fill(y).join(' + ')} = ${x} · ${y} = ${x * y}.`,
+			difficulty: 0.35
+		};
+	}
+
+	if (variant === 3) {
+		if (rand(0, 1) === 0) {
+			const k = rand(2, stage >= 4 ? 4 : 3);
+			const names = ['Anna', 'Ben', 'Cem', 'Dana'].slice(0, k);
+			const fact = [1, 1, 2, 6, 24][k];
+			return {
+				atomId,
+				prompt: `${names.slice(0, -1).join(', ')} und ${names[k - 1]} stellen sich in einer Reihe auf. Wie viele verschiedene Reihenfolgen gibt es?`,
+				answerType: 'integer',
+				correctAnswer: String(fact),
+				hint: 'Wie viele Kinder können vorne stehen? Wie viele bleiben dann für den zweiten Platz?',
+				why: k === 2
+					? `Entweder steht ${names[0]} vorne oder ${names[1]}: 2 Reihenfolgen.`
+					: `Für Platz 1 gibt es ${k} Kinder, für Platz 2 noch ${k - 1}${k === 4 ? ', für Platz 3 noch 2' : ''}, der Rest steht fest: ${Array.from({ length: k }, (_, j) => k - j).join(' · ')} = ${fact}.`,
+				difficulty: 0.45
+			};
+		}
+		const k = rand(3, stage >= 4 ? 6 : 4);
+		const hands = (k * (k - 1)) / 2;
+		return {
+			atomId,
+			prompt: `${k} Kinder treffen sich. Jedes Kind gibt jedem anderen Kind genau einmal die Hand. Wie oft werden insgesamt Hände geschüttelt?`,
+			answerType: 'integer',
+			correctAnswer: String(hands),
+			hint: 'Das erste Kind gibt allen anderen die Hand. Das zweite muss dem ersten nicht mehr die Hand geben …',
+			why: `Das 1. Kind schüttelt ${k - 1} Hände, das 2. noch ${k - 2} neue${k > 3 ? ' usw.' : ', das 3. keine neue mehr'}: ${Array.from({ length: k - 1 }, (_, j) => k - 1 - j).join(' + ')} = ${hands}.`,
+			difficulty: 0.45
+		};
+	}
+
+	// variant 4: zweistellige Zahlen aus Ziffernkarten, jede Karte einmal
+	const k = rand(3, stage >= 4 ? 4 : 3);
+	const digits = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, k).sort((a, b) => a - b);
+	const count = k * (k - 1);
+	const examples = digits.slice(1).map((d) => `${digits[0]}${d}`).join(', ');
+	return {
+		atomId,
+		prompt: `Du hast die Ziffernkarten ${digits.join(', ')}. Wie viele verschiedene zweistellige Zahlen kannst du legen, wenn du jede Karte höchstens einmal benutzt?`,
+		answerType: 'integer',
+		correctAnswer: String(count),
+		hint: 'Wie viele Karten können an der Zehnerstelle liegen? Wie viele bleiben dann für die Einerstelle?',
+		why: `Zehnerstelle: ${k} Karten möglich, Einerstelle: noch ${k - 1}. Mit ${digits[0]} vorne: ${examples}. Insgesamt ${k} · ${k - 1} = ${count} Zahlen.`,
+		difficulty: 0.5
+	};
+});
+
 // ── Export ────────────────────────────────────────────────────────────────────
 
 export function generateTask(atomId: string, stage?: number): GeneratedTask | null {

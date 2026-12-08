@@ -7,6 +7,7 @@ let statuses: any[];
 let classRow: any;
 let studentRow: any;
 let reviewAttemptsToday: Array<{ atomId: string }>;
+let importedTasks: Array<{ atomId: string }> = [];
 
 vi.mock('$lib/server/db/index.js', () => ({
 	db: {
@@ -16,6 +17,8 @@ vi.mock('$lib/server/db/index.js', () => ({
 			// countReviewsToday: review attempts (fsrsRating set) since the start of today
 			attempts: { findMany: async () => reviewAttemptsToday },
 			atoms: { findMany: async () => atoms },
+			// computeFrontier: imported (non-generated) tasks, so atoms without generator still count as practicable
+			tasks: { findMany: async () => importedTasks },
 			edges: {
 				// computeReinforcedAncestors passes a `where` filtering on edgeType='required';
 				// computeFrontier calls findMany() with no args and filters in JS instead.
@@ -74,6 +77,7 @@ beforeEach(() => {
 	classRow = { sessionMaxReview: 10, enabledDomains: null };
 	studentRow = { extraDomains: null };
 	reviewAttemptsToday = [];
+	importedTasks = [];
 });
 
 describe('buildSession – relevant reviews', () => {
@@ -137,6 +141,22 @@ describe('buildSession – relevant reviews', () => {
 		const reviewIds = session.mandatoryReviews.map((r) => r.atomId);
 
 		expect(reviewIds).toEqual(['stellenwert']);
+	});
+});
+
+describe('buildSession – frontier', () => {
+	it('never offers a new atom for which no task can be served', async () => {
+		atoms = [atom('stellenwert'), atom('no_gen_daten'), atom('no_gen_imported')];
+		edgesFixture = [];
+		statuses = [];
+		importedTasks = [{ atomId: 'no_gen_imported' }];
+
+		const session = await buildSession('student-1', 'class-1');
+		const frontierIds = session.frontierItems.map((f) => f.atomId);
+
+		expect(frontierIds).toContain('stellenwert');
+		expect(frontierIds).toContain('no_gen_imported');
+		expect(frontierIds).not.toContain('no_gen_daten');
 	});
 });
 
