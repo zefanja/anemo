@@ -2,3 +2,4 @@
 
 import './stochastik.js';
 import './analysis.js';
+import './algebra.js';
