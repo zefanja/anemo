@@ -5732,6 +5732,176 @@ reg('stochastik__daten_erheben_darstellen_grundschule', (stage = 0) => {
 	};
 });
 
+// ── Erste Zufallserfahrungen und einfache Kombinatorik (Grundschule) ─────────
+
+const BALL_COLORS: { name: string; fill: string }[] = [
+	{ name: 'Rot', fill: '#ef4444' },
+	{ name: 'Blau', fill: '#3b82f6' },
+	{ name: 'Grün', fill: '#22c55e' },
+	{ name: 'Gelb', fill: '#facc15' }
+];
+
+// Open box (urn) seen from the front with coloured balls; counts[i] balls of BALL_COLORS[colors[i]].
+function svgBallBox(colors: number[], counts: number[]): string {
+	const balls = shuffled(colors.flatMap((c, i) => Array(counts[i]).fill(c) as number[]));
+	const perRow = 6, r = 15, gap = 6;
+	const rows = Math.ceil(balls.length / perRow);
+	const boxW = perRow * (2 * r + gap) + gap + 16, boxH = rows * (2 * r + gap) + gap + 14;
+	const W = 380, x0 = (W - boxW) / 2, H = boxH + 20;
+	let s = svgOpen(W, H);
+	s += `<path d="M${x0} 10 V${10 + boxH} H${x0 + boxW} V10" fill="#fff7ed" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>`;
+	balls.forEach((c, k) => {
+		const row = Math.floor(k / perRow), col = k % perRow;
+		const cx = x0 + 8 + gap + r + col * (2 * r + gap);
+		const cy = 10 + boxH - 7 - gap - r - row * (2 * r + gap);
+		s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${BALL_COLORS[c].fill}" stroke="#1f2937" stroke-width="1.5"/>`;
+	});
+	return s + '</svg>';
+}
+
+reg('stochastik__zufall_kombinatorik_grundschule', (stage = 0) => {
+	const atomId = 'stochastik__zufall_kombinatorik_grundschule';
+	// Expanding sequence: sicher/möglich/unmöglich → wahrscheinlicher → Kombinationen (a · b)
+	// → Reihenfolgen und Händeschütteln → Zahlen aus Ziffernkarten.
+	const variant = stageVariant(stage, 5);
+	const likelihood = ['sicher', 'möglich', 'unmöglich'];
+
+	if (variant === 0) {
+		if (rand(0, 2) > 0) {
+			// Kugeln in einer Kiste: eine Farbe ziehen
+			const kind = rand(0, 2); // 0 sicher, 1 möglich, 2 unmöglich
+			const nColors = kind === 0 ? 1 : rand(2, 3);
+			const colors = shuffled([0, 1, 2, 3]).slice(0, nColors);
+			const counts = colors.map(() => rand(1, 4));
+			const asked = kind === 2 ? [0, 1, 2, 3].find((c) => !colors.includes(c))! : pick(colors);
+			const name = BALL_COLORS[asked].name.toLowerCase();
+			const nameAdj = { rot: 'rote', blau: 'blaue', 'grün': 'grüne', gelb: 'gelbe' }[name]!;
+			return {
+				atomId,
+				prompt: `Du ziehst mit geschlossenen Augen eine Kugel aus der Kiste. Ist es sicher, möglich oder unmöglich, dass sie ${name} ist?`,
+				answerType: 'text',
+				correctAnswer: likelihood[kind],
+				choices: likelihood,
+				svg: svgBallBox(colors, counts),
+				hint: 'Sicher: alle Kugeln haben diese Farbe. Unmöglich: keine Kugel hat diese Farbe.',
+				why: [
+					`In der Kiste sind nur ${nameAdj} Kugeln. Du ziehst immer eine ${nameAdj} – das ist sicher.`,
+					`In der Kiste sind ${nameAdj} Kugeln, aber auch andere. Du kannst eine ${nameAdj} ziehen, musst aber nicht – das ist möglich.`,
+					`In der Kiste ist keine ${nameAdj} Kugel. Du kannst sie nie ziehen – das ist unmöglich.`
+				][kind],
+				difficulty: 0.15
+			};
+		}
+		const events: [string, number, string][] = [
+			['eine Zahl von 1 bis 6', 0, 'Auf dem Würfel stehen nur die Zahlen 1 bis 6 – eine davon kommt immer.'],
+			['eine Zahl kleiner als 7', 0, 'Alle Augenzahlen 1 bis 6 sind kleiner als 7 – das kommt immer.'],
+			['eine 6', 1, 'Die 6 ist eine von sechs Seiten. Sie kann kommen, muss aber nicht.'],
+			['eine gerade Zahl', 1, '2, 4 und 6 sind gerade, 1, 3 und 5 nicht. Es kann klappen, muss aber nicht.'],
+			['eine Zahl größer als 4', 1, '5 und 6 sind größer als 4, die anderen nicht. Das kann klappen, muss aber nicht.'],
+			['eine 7', 2, 'Auf dem Würfel gibt es keine 7 – das kommt nie.'],
+			['eine 0', 2, 'Auf dem Würfel gibt es keine 0 – das kommt nie.'],
+			['eine Zahl größer als 6', 2, 'Die größte Augenzahl ist 6 – eine größere Zahl kommt nie.']
+		];
+		const [ev, kind, reason] = pick(events);
+		return {
+			atomId,
+			prompt: `Du würfelst einmal mit einem normalen Spielwürfel (1 bis 6). Ist es sicher, möglich oder unmöglich, dass du ${ev} würfelst?`,
+			answerType: 'text',
+			correctAnswer: likelihood[kind],
+			choices: likelihood,
+			hint: 'Sicher: kommt immer. Möglich: kann kommen. Unmöglich: kommt nie.',
+			why: reason,
+			difficulty: 0.15
+		};
+	}
+
+	if (variant === 1) {
+		const nColors = rand(2, 3);
+		const colors = shuffled([0, 1, 2, 3]).slice(0, nColors);
+		const counts = shuffled([1, 2, 3, 4, 5, 6]).slice(0, nColors); // verschieden → eindeutige Antwort
+		const most = rand(0, 1) === 0;
+		const target = most ? Math.max(...counts) : Math.min(...counts);
+		const idx = counts.indexOf(target);
+		const names = colors.map((c) => BALL_COLORS[c].name);
+		return {
+			atomId,
+			prompt: `Du ziehst mit geschlossenen Augen eine Kugel aus der Kiste. Welche Farbe ziehst du am ${most ? 'wahrscheinlichsten' : 'unwahrscheinlichsten'}?`,
+			answerType: 'text',
+			correctAnswer: names[idx],
+			choices: [...names],
+			svg: svgBallBox(colors, counts),
+			hint: 'Je mehr Kugeln einer Farbe in der Kiste sind, desto wahrscheinlicher ziehst du diese Farbe.',
+			why: `${names.map((n, k) => `${n}: ${counts[k]}`).join(', ')}. ${names[idx]} hat die ${most ? 'meisten' : 'wenigsten'} Kugeln, also ist ${names[idx]} am ${most ? 'wahrscheinlichsten' : 'unwahrscheinlichsten'}.`,
+			difficulty: 0.25
+		};
+	}
+
+	if (variant === 2) {
+		const contexts: { a: string[]; b: string[]; build: (x: number, y: number) => string }[] = [
+			{ a: ['T-Shirts', 'Pullover'], b: ['Hosen', 'Röcke'], build: (x, y) => `Mia hat ${x} __A__ und ${y} __B__. Wie viele verschiedene Kombinationen aus einem Oberteil und einem Unterteil kann sie anziehen?` },
+			{ a: ['Eissorten'], b: ['Soßen'], build: (x, y) => `In der Eisdiele gibt es ${x} __A__ und ${y} __B__. Du wählst eine Sorte und eine Soße. Wie viele verschiedene Eisbecher sind möglich?` },
+			{ a: ['Brotsorten'], b: ['Beläge'], build: (x, y) => `Zum Frühstück gibt es ${x} __A__ und ${y} __B__. Du nimmst ein Brot und einen Belag. Wie viele verschiedene Frühstücksbrote kannst du machen?` }
+		];
+		const c = pick(contexts);
+		const x = rand(2, stage >= 4 ? 5 : 4), y = rand(2, stage >= 4 ? 4 : 3);
+		const prompt = c.build(x, y).replace('__A__', pick(c.a)).replace('__B__', pick(c.b));
+		return {
+			atomId,
+			prompt,
+			answerType: 'integer',
+			correctAnswer: String(x * y),
+			hint: `Zu jeder ersten Wahl passen ${y} zweite. Zeichne ein Baumdiagramm oder eine Tabelle.`,
+			why: `Zu jeder der ${x} ersten Möglichkeiten passen ${y} zweite: ${Array(x).fill(y).join(' + ')} = ${x} · ${y} = ${x * y}.`,
+			difficulty: 0.35
+		};
+	}
+
+	if (variant === 3) {
+		if (rand(0, 1) === 0) {
+			const k = rand(2, stage >= 4 ? 4 : 3);
+			const names = ['Anna', 'Ben', 'Cem', 'Dana'].slice(0, k);
+			const fact = [1, 1, 2, 6, 24][k];
+			return {
+				atomId,
+				prompt: `${names.slice(0, -1).join(', ')} und ${names[k - 1]} stellen sich in einer Reihe auf. Wie viele verschiedene Reihenfolgen gibt es?`,
+				answerType: 'integer',
+				correctAnswer: String(fact),
+				hint: 'Wie viele Kinder können vorne stehen? Wie viele bleiben dann für den zweiten Platz?',
+				why: k === 2
+					? `Entweder steht ${names[0]} vorne oder ${names[1]}: 2 Reihenfolgen.`
+					: `Für Platz 1 gibt es ${k} Kinder, für Platz 2 noch ${k - 1}${k === 4 ? ', für Platz 3 noch 2' : ''}, der Rest steht fest: ${Array.from({ length: k }, (_, j) => k - j).join(' · ')} = ${fact}.`,
+				difficulty: 0.45
+			};
+		}
+		const k = rand(3, stage >= 4 ? 6 : 4);
+		const hands = (k * (k - 1)) / 2;
+		return {
+			atomId,
+			prompt: `${k} Kinder treffen sich. Jedes Kind gibt jedem anderen Kind genau einmal die Hand. Wie oft werden insgesamt Hände geschüttelt?`,
+			answerType: 'integer',
+			correctAnswer: String(hands),
+			hint: 'Das erste Kind gibt allen anderen die Hand. Das zweite muss dem ersten nicht mehr die Hand geben …',
+			why: `Das 1. Kind schüttelt ${k - 1} Hände, das 2. noch ${k - 2} neue${k > 3 ? ' usw.' : ', das 3. keine neue mehr'}: ${Array.from({ length: k - 1 }, (_, j) => k - 1 - j).join(' + ')} = ${hands}.`,
+			difficulty: 0.45
+		};
+	}
+
+	// variant 4: zweistellige Zahlen aus Ziffernkarten, jede Karte einmal
+	const k = rand(3, stage >= 4 ? 4 : 3);
+	const digits = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, k).sort((a, b) => a - b);
+	const count = k * (k - 1);
+	const examples = digits.slice(1).map((d) => `${digits[0]}${d}`).join(', ');
+	return {
+		atomId,
+		prompt: `Du hast die Ziffernkarten ${digits.join(', ')}. Wie viele verschiedene zweistellige Zahlen kannst du legen, wenn du jede Karte höchstens einmal benutzt?`,
+		answerType: 'integer',
+		correctAnswer: String(count),
+		hint: 'Wie viele Karten können an der Zehnerstelle liegen? Wie viele bleiben dann für die Einerstelle?',
+		why: `Zehnerstelle: ${k} Karten möglich, Einerstelle: noch ${k - 1}. Mit ${digits[0]} vorne: ${examples}. Insgesamt ${k} · ${k - 1} = ${count} Zahlen.`,
+		difficulty: 0.5
+	};
+});
+
 // ── Export ────────────────────────────────────────────────────────────────────
 
 export function generateTask(atomId: string, stage?: number): GeneratedTask | null {
