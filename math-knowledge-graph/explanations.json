@@ -917,7 +917,7 @@
   },
   {
     "atom_id": "geometrie__koerper_und_netze_grundschule",
-    "explanation": "Körper erkennst du an ihren Flächen: Der Würfel hat 6 gleiche Quadrate, der Quader 6 Rechtecke, die Kugel ist überall rund. Der Zylinder hat zwei Kreise, der Kegel einen Kreis und eine Spitze, die Pyramide eine eckige Grundfläche und eine Spitze.\n\nWürfel und Quader haben 8 Ecken, 12 Kanten und 6 Flächen."
+    "explanation": "Körper erkennst du an ihren Flächen: Würfel (6 gleiche Quadrate), Quader (6 Rechtecke), Kugel (überall rund), Zylinder (zwei Kreise), Kegel (ein Kreis und eine Spitze), Pyramide (eckige Grundfläche und Spitze).\n\nWürfel und Quader haben 8 Ecken, 12 Kanten und 6 Flächen. Die quadratische Pyramide hat 5 Ecken, 8 Kanten und 5 Flächen."
   },
   {
     "atom_id": "geometrie__kongruenzsaetze",
@@ -1089,7 +1089,7 @@
   },
   {
     "atom_id": "stochastik__daten_erheben_darstellen_grundschule",
-    "explanation": "Beim Zählen hilft die Strichliste: Jeder Strich steht für eine Antwort, der fünfte wird quer gesetzt – so zählst du in Fünferbündeln.\n\nIm Säulen- oder Balkendiagramm zeigt die Länge, wie oft etwas vorkommt. Lies den Wert an der Achse ab: Die höchste Säule gehört zur häufigsten Antwort."
+    "explanation": "Beim Zählen hilft die Strichliste: Jeder Strich steht für eine Antwort, der fünfte wird quer gesetzt – so zählst du in Fünferbündeln.\n\nIm Säulendiagramm liest du den Wert an der Achse ab: Die höchste Säule ist die häufigste Antwort, die niedrigste die seltenste. „Wie viele mehr?\" rechnest du mit Minus, „insgesamt\" mit Plus."
   },
   {
     "atom_id": "stochastik__diagramme_lesen_erstellen",
@@ -1177,7 +1177,7 @@
   },
   {
     "atom_id": "stochastik__zufall_kombinatorik_grundschule",
-    "explanation": "Sicher ist, was immer eintritt (mit einem Würfel eine Zahl von 1 bis 6 würfeln). Unmöglich ist, was nie eintritt (eine 7). Alles dazwischen ist möglich – manches wahrscheinlicher als anderes.\n\nMöglichkeiten zählst du geordnet: 3 T-Shirts und 2 Hosen ergeben $3 \\cdot 2 = 6$ Kombinationen."
+    "explanation": "Sicher ist, was immer eintritt, unmöglich, was nie eintritt (mit einem Würfel eine 7). Alles dazwischen ist möglich. Von der Farbe, von der die meisten Kugeln drin sind, ziehst du am wahrscheinlichsten eine.\n\nZähle geordnet: 3 T-Shirts und 2 Hosen ergeben $3 \\cdot 2 = 6$ Kombinationen, 3 Kinder in einer Reihe $3 \\cdot 2 \\cdot 1 = 6$ Reihenfolgen. Beim Händeschütteln zählt jedes Paar nur einmal."
   },
   {
     "atom_id": "stochastik__zufallsgroesse_verteilung",
