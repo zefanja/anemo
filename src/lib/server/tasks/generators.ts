@@ -717,7 +717,14 @@ function svgPrism(base: number, triHeight: number, depth: number, labels: { g?: 
 	s += svgLineSeg(C, C2, { color: '#374151' });
 	s += svgPoly([A, B, C], { fill: '#eef2ff', stroke: '#4f46e5' });
 	if (labels.g) s += svgLabel([(A[0] + B[0]) / 2, oy + 16], labels.g);
-	if (labels.h) s += svgLabel([C[0] - 20, (C[1] + A[1]) / 2], labels.h);
+	if (labels.h) {
+		// h is the triangle's height (base midpoint → apex), not a slanted side: draw it as its own
+		// dashed segment with a right-angle mark, and label it right next to that segment.
+		const M = P(base / 2, 0);
+		s += svgLineSeg(M, C, { color: '#6b7280', width: 1.5, dash: true });
+		s += rightAngleMarker(M, B, C, 6);
+		s += svgLabel([M[0] + 5, M[1] + (C[1] - M[1]) * 0.45], labels.h, { color: '#4b5563', anchor: 'start' });
+	}
 	if (labels.l) s += svgLabel([(B[0] + B2[0]) / 2 + 10, (B[1] + B2[1]) / 2 - 4], labels.l, { color: '#6b7280' });
 	s += '</svg>';
 	return s;
@@ -3746,7 +3753,7 @@ reg('geometrie__prismen', (stage = 0) => {
 	const type = Math.min(stage, 1);
 	const g = 2 * rand(2, 6), triH = rand(3, 8), l = rand(4, 12);
 	const G = g * triH / 2;
-	const svg = svgPrism(g, triH, l, { g: `${g} cm`, h: `${triH} cm`, l: `${l} cm` });
+	const svg = svgPrism(g, triH, l, { g: `g = ${g} cm`, h: `h = ${triH} cm`, l: `${l} cm` });
 	if (type === 0) {
 		return { atomId: 'geometrie__prismen', prompt: `Wie groß ist die Grundfläche G (das Dreieck) des Prismas?`, answerType: 'number', correctAnswer: dec(G), svg, hint: `G = (g · h) : 2 = (${g} · ${triH}) : 2`, why: `Die Grundfläche ist ein Dreieck: (${g} · ${triH}) : 2 = ${dec(G)} cm².`, difficulty: 0.4 };
 	}
