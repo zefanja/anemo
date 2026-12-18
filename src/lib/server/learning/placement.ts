@@ -25,9 +25,13 @@ export interface PlacementGraph {
 	successorMap: Map<string, string[]>;
 }
 
-export async function loadPlacementGraph(): Promise<PlacementGraph> {
+// enabledDomains: the student's effective domains (class + extras); null = all.
+export async function loadPlacementGraph(enabledDomains: string[] | null = null): Promise<PlacementGraph> {
 	const allAtoms = await db.query.atoms.findMany({
-		where: (a, { eq }) => eq(a.level, 'atom'),
+		where: (a, { eq, and, inArray }) =>
+			enabledDomains && enabledDomains.length > 0
+				? and(eq(a.level, 'atom'), inArray(a.domain, enabledDomains))
+				: eq(a.level, 'atom'),
 		columns: { id: true, curriculumCentrality: true }
 	});
 

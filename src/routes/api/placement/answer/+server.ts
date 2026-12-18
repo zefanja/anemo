@@ -8,12 +8,15 @@ import {
 } from '$lib/server/learning/placement.js';
 import { getTaskForAtom, checkAnswer } from '$lib/server/tasks/index.js';
 import { db } from '$lib/server/db/index.js';
+import { getEffectiveDomains } from '$lib/server/learning/domains.js';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.session || locals.session.type !== 'student') {
 		throw error(401, 'Nicht angemeldet');
 	}
+
+	const { studentId, classId } = locals.session;
 
 	const body = await request.json().catch(() => null);
 	if (!body?.atomId || typeof body.answer !== 'string' || !body.state) {
@@ -56,7 +59,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	const correct = checkAnswer(answer, correctAnswer, answerType, tolerance);
 
-	const graph = await loadPlacementGraph();
+	const graph = await loadPlacementGraph(await getEffectiveDomains(studentId, classId));
 	const newState = correct ? applyPass(atomId, state, graph) : applyFail(atomId, state, graph);
 
 	const nextAtomId = getNextPlacementAtom(newState, graph);

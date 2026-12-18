@@ -7,13 +7,14 @@ import {
 } from '$lib/server/learning/placement.js';
 import { getTaskForAtom } from '$lib/server/tasks/index.js';
 import { db } from '$lib/server/db/index.js';
+import { getEffectiveDomains } from '$lib/server/learning/domains.js';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	if (!locals.session || locals.session.type !== 'student') {
 		throw error(401, 'Nicht angemeldet');
 	}
-	const { studentId } = locals.session;
+	const { studentId, classId } = locals.session;
 
 	const student = await db.query.students.findFirst({
 		where: (s, { eq }) => eq(s.id, studentId),
@@ -23,7 +24,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		return json({ alreadyDone: true });
 	}
 
-	const graph = await loadPlacementGraph();
+	const graph = await loadPlacementGraph(await getEffectiveDomains(studentId, classId));
 
 	if (graph.atoms.size === 0) {
 		throw error(503, 'Keine Atome verfügbar – Wissensgraph wurde noch nicht importiert.');
