@@ -7,7 +7,6 @@ import {
 } from '$lib/server/learning/placement.js';
 import { getTaskForAtom } from '$lib/server/tasks/index.js';
 import { db } from '$lib/server/db/index.js';
-import { getEffectiveDomains } from '$lib/server/learning/domains.js';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ locals }) => {
@@ -24,7 +23,12 @@ export const GET: RequestHandler = async ({ locals }) => {
 		return json({ alreadyDone: true });
 	}
 
-	const graph = await loadPlacementGraph(await getEffectiveDomains(studentId, classId));
+	// Only domains enabled for the whole class; per-student extras are ignored.
+	const classRecord = await db.query.classes.findFirst({
+		where: (c, { eq }) => eq(c.id, classId),
+		columns: { enabledDomains: true }
+	});
+	const graph = await loadPlacementGraph(classRecord?.enabledDomains ?? null);
 
 	if (graph.atoms.size === 0) {
 		throw error(503, 'Keine Atome verfügbar – Wissensgraph wurde noch nicht importiert.');
