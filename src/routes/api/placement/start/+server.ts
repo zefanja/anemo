@@ -13,7 +13,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	if (!locals.session || locals.session.type !== 'student') {
 		throw error(401, 'Nicht angemeldet');
 	}
-	const { studentId } = locals.session;
+	const { studentId, classId } = locals.session;
 
 	const student = await db.query.students.findFirst({
 		where: (s, { eq }) => eq(s.id, studentId),
@@ -23,7 +23,12 @@ export const GET: RequestHandler = async ({ locals }) => {
 		return json({ alreadyDone: true });
 	}
 
-	const graph = await loadPlacementGraph();
+	// Only domains enabled for the whole class; per-student extras are ignored.
+	const classRecord = await db.query.classes.findFirst({
+		where: (c, { eq }) => eq(c.id, classId),
+		columns: { enabledDomains: true }
+	});
+	const graph = await loadPlacementGraph(classRecord?.enabledDomains ?? null);
 
 	if (graph.atoms.size === 0) {
 		throw error(503, 'Keine Atome verfügbar – Wissensgraph wurde noch nicht importiert.');

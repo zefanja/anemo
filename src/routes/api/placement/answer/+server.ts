@@ -15,6 +15,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		throw error(401, 'Nicht angemeldet');
 	}
 
+	const { classId } = locals.session;
+
 	const body = await request.json().catch(() => null);
 	if (!body?.atomId || typeof body.answer !== 'string' || !body.state) {
 		throw error(400, 'Ungültige Anfrage');
@@ -56,7 +58,12 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	const correct = checkAnswer(answer, correctAnswer, answerType, tolerance);
 
-	const graph = await loadPlacementGraph();
+	// Only domains enabled for the whole class; per-student extras are ignored.
+	const classRecord = await db.query.classes.findFirst({
+		where: (c, { eq }) => eq(c.id, classId),
+		columns: { enabledDomains: true }
+	});
+	const graph = await loadPlacementGraph(classRecord?.enabledDomains ?? null);
 	const newState = correct ? applyPass(atomId, state, graph) : applyFail(atomId, state, graph);
 
 	const nextAtomId = getNextPlacementAtom(newState, graph);
